@@ -1,0 +1,37 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Pesan Kontak{% endblock %}
+{% block page_title %}Pesan Kontak Masuk{% endblock %}
+{% block content %}
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h5><i class="bi bi-envelope me-2 text-success"></i>Pesan Masuk ({{ pesan_list|length }})</h5>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="table table-admin table-hover mb-0">
+      <thead>
+        <tr><th>#</th><th>Nama</th><th>Email</th><th>Subjek</th><th>Pesan</th><th>Tanggal</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for p in pesan_list %}
+        <tr {% if not p.is_read %}style="background:#FFFDE7;"{% endif %}>
+          <td style="color:var(--abu);font-size:0.78rem;">{{ loop.index }}</td>
+          <td style="font-weight:600;font-size:0.85rem;">{{ p.nama }}</td>
+          <td style="font-size:0.8rem;">{{ p.email }}</td>
+          <td style="font-size:0.82rem;max-width:180px;"><div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">{{ p.subjek }}</div></td>
+          <td style="font-size:0.8rem;max-width:200px;"><div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--abu);">{{ p.pesan }}</div></td>
+          <td style="font-size:0.78rem;color:var(--abu);">{{ p.created_at.strftime('%d/%m/%Y') if p.created_at else '—' }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_hapus_pesan', pid=p.id) }}" onsubmit="return confirm('Hapus pesan ini?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" style="font-size:0.72rem;"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada pesan masuk.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

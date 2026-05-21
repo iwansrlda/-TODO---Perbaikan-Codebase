@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Alumni & Karir - PeTIK II Jombang{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Alumni & Karir</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Alumni</li>
+    </ol></nav>
+  </div>
+</div>
+
+<!-- Statistik Alumni -->
+<section class="section-py-sm" style="background:var(--abu-terang);">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3 reveal delay-1">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--bayangan);">
+          <div style="font-size:2.5rem;font-weight:900;color:var(--hijau);">{{ total_alumni }}</div>
+          <div style="font-size:0.82rem;color:var(--abu);">Total Alumni</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal delay-2">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--bayangan);">
+          <div style="font-size:2.5rem;font-weight:900;color:var(--biru);">{{ stat_alumni.get('bekerja',0) }}</div>
+          <div style="font-size:0.82rem;color:var(--abu);">Bekerja di IT</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal delay-3">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--bayangan);">
+          <div style="font-size:2.5rem;font-weight:900;color:var(--emas);">{{ stat_alumni.get('wirausaha',0) }}</div>
+          <div style="font-size:0.82rem;color:var(--abu);">Wirausaha</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal delay-4">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--bayangan);">
+          <div style="font-size:2.5rem;font-weight:900;color:#6A1B9A;">{{ stat_alumni.get('kuliah',0) }}</div>
+          <div style="font-size:0.82rem;color:var(--abu);">Lanjut Kuliah</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Daftar Alumni -->
+<section class="section-py">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Daftar Alumni</span>
+      <h2>Para <span>Pejuang IT</span> Kami</h2>
+      <div class="divider-emas"></div>
+    </div>
+    <!-- Filter -->
+    <div class="d-flex gap-2 flex-wrap justify-content-center mb-4 reveal">
+      {% for f, label in [('all','Semua'),('bekerja','Bekerja'),('wirausaha','Wirausaha'),('kuliah','Kuliah')] %}
+      <button class="btn btn-sm rounded-pill {% if f=='all' %}btn-success active{% else %}btn-outline-success{% endif %}" data-filter="{{ f }}" style="font-size:0.82rem;">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <div class="row g-4">
+      {% for a in alumni_list %}
+      <div class="col-lg-4 col-md-6 reveal delay-{{ (loop.index % 4) + 1 }}" data-category="{{ a.status_kerja }}">
+        <div class="alumni-card">
+          <div class="alumni-avatar">{{ a.nama[0] }}</div>
+          <h6>{{ a.nama }}</h6>
+          <span class="angkatan">{{ a.angkatan }}</span>
+          {% if a.nama_program %}
+          <div style="font-size:0.72rem;color:var(--abu);margin-bottom:0.5rem;">{{ a.nama_program }}</div>
+          {% endif %}
+          <div class="perusahaan">
+            {% if a.perusahaan %}<div><i class="bi bi-building me-1"></i>{{ a.perusahaan }}</div>{% endif %}
+            {% if a.jabatan %}<div><i class="bi bi-person-badge me-1"></i>{{ a.jabatan }}</div>{% endif %}
+            {% if a.kota_kerja %}<div><i class="bi bi-geo-alt me-1"></i>{{ a.kota_kerja }}, {{ a.provinsi_kerja }}</div>{% endif %}
+          </div>
+          {% if a.testimoni %}
+          <div class="testimoni-text">{{ a.testimoni[:120] }}{% if a.testimoni|length > 120 %}...{% endif %}</div>
+          {% endif %}
+          <div class="mt-2">
+            <span class="badge rounded-pill" style="font-size:0.7rem;background:{% if a.status_kerja=='bekerja' %}var(--hijau-terang);color:var(--hijau-tua){% elif a.status_kerja=='wirausaha' %}var(--emas-muda);color:#e65100{% else %}var(--biru-terang);color:var(--biru-tua){% endif %};">
+              {{ {'bekerja':'💼 Bekerja','wirausaha':'🚀 Wirausaha','kuliah':'🎓 Kuliah','lainnya':'📌 Lainnya'}.get(a.status_kerja,'Lainnya') }}
+            </span>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted py-5">
+        <i class="bi bi-people fs-1 d-block mb-2 opacity-25"></i>
+        Belum ada data alumni.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Mitra Industri -->
+<section class="section-py" style="background:var(--abu-terang);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Mitra Industri</span>
+      <h2>Perusahaan <span>Mitra Kami</span></h2>
+      <p>Jaringan mitra yang siap menerima lulusan PeTIK II Jombang</p>
+      <div class="divider-emas"></div>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for m in mitra_list %}
+      <div class="col-lg-2 col-md-3 col-4 reveal delay-{{ (loop.index % 4)+1 }}">
+        <div style="background:var(--putih);border-radius:var(--radius);padding:1.2rem 0.8rem;text-align:center;box-shadow:var(--bayangan);transition:all 0.3s;cursor:default;" onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='var(--bayangan-md)'" onmouseout="this.style.transform='';this.style.boxShadow='var(--bayangan)'">
+          <i class="bi bi-building" style="font-size:1.5rem;color:var(--hijau);display:block;margin-bottom:0.5rem;"></i>
+          <div style="font-size:0.75rem;font-weight:600;color:var(--teks-medium);">{{ m.nama }}</div>
+          <div style="font-size:0.68rem;color:var(--abu);">{{ m.kota }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

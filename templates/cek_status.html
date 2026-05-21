@@ -1,0 +1,629 @@
+{% extends 'base.html' %}
+{% block title %}Cek Status Pendaftaran — PeTIK II Jombang{% endblock %}
+{% block extra_head %}
+<style>
+/* ── CEK STATUS PAGE ───────────────────────────────────────── */
+.cs-hero {
+  background: linear-gradient(135deg, #071810 0%, #0a2010 40%, #07150c 100%);
+  padding: 3.5rem 0 2rem;
+  position: relative; overflow: hidden;
+}
+.cs-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232E7D32' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  animation: bgMove 20s linear infinite;
+}
+@keyframes bgMove { 0%{background-position:0 0} 100%{background-position:60px 60px} }
+
+/* Search card */
+.cs-search-card {
+  background: white;
+  border-radius: 28px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,.15);
+  border: 1px solid rgba(0,0,0,.04);
+  position: relative; z-index: 2;
+}
+[data-theme="dark"] .cs-search-card { background: #1F2937; border-color: #374151; }
+
+.cs-input-wrap { position: relative; }
+.cs-input {
+  width: 100%; height: 58px;
+  padding: 0 130px 0 54px;
+  border-radius: 50px;
+  border: 2px solid rgba(46,125,50,.2);
+  font-size: 1rem; font-weight: 700;
+  background: var(--bg-light);
+  color: var(--teks-gelap);
+  outline: none;
+  transition: all .3s;
+  letter-spacing: .5px;
+}
+.cs-input:focus {
+  border-color: var(--hijau);
+  box-shadow: 0 0 0 4px rgba(46,125,50,.12);
+  background: white;
+}
+[data-theme="dark"] .cs-input { background: #111827; color: #F9FAFB; }
+[data-theme="dark"] .cs-input:focus { background: #0D1117; }
+
+.cs-input-icon {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  color: var(--abu); font-size: 1.2rem; pointer-events: none;
+}
+.cs-btn {
+  position: absolute; right: 5px; top: 5px; bottom: 5px;
+  padding: 0 1.4rem;
+  background: linear-gradient(135deg, var(--hijau), var(--hijau-tua));
+  color: white; border: none; border-radius: 50px;
+  font-weight: 800; font-size: .88rem; cursor: pointer;
+  transition: all .25s; white-space: nowrap;
+  display: flex; align-items: center; gap: .5rem;
+}
+.cs-btn:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(46,125,50,.35); }
+.cs-btn:active { transform: scale(.97); }
+
+/* ── RESULT CARD ──────────────────────────────────────────── */
+.cs-result { animation: slideUp .4s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+.cs-result-card {
+  background: white; border-radius: 24px;
+  box-shadow: 0 12px 50px rgba(0,0,0,.12);
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,.04);
+}
+[data-theme="dark"] .cs-result-card { background: #1F2937; border-color: #374151; }
+
+.cs-result-header {
+  padding: 1.8rem 2rem;
+  display: flex; align-items: center; gap: 1.2rem;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+[data-theme="dark"] .cs-result-header { border-color: #374151; }
+
+.cs-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 900; color: white;
+  flex-shrink: 0; position: relative;
+}
+.cs-avatar::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: .25;
+}
+
+/* Status Badge */
+.cs-status-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .4rem 1.1rem; border-radius: 50px;
+  font-size: .78rem; font-weight: 800; letter-spacing: .4px;
+}
+.status-PENDING  { background: #FFF8E1; color: #F57F17; border: 1.5px solid #F9A82550; }
+.status-PROSES   { background: #E3F2FD; color: #1565C0; border: 1.5px solid #1565C050; }
+.status-DITERIMA { background: #E8F5E9; color: #2E7D32; border: 1.5px solid #2E7D3250; }
+.status-DITOLAK  { background: #FFEBEE; color: #C62828; border: 1.5px solid #C6282850; }
+[data-theme="dark"] .status-PENDING  { background: rgba(249,168,37,.1); }
+[data-theme="dark"] .status-PROSES   { background: rgba(21,101,192,.1); }
+[data-theme="dark"] .status-DITERIMA { background: rgba(46,125,50,.1); }
+[data-theme="dark"] .status-DITOLAK  { background: rgba(198,40,40,.1); }
+
+/* ── TIMELINE STEPPER ─────────────────────────────────────── */
+.cs-stepper { padding: 2rem; }
+.cs-step-wrap { display: flex; gap: 0; position: relative; }
+.cs-step-wrap::before {
+  content: '';
+  position: absolute;
+  top: 20px; left: 20px; right: 20px;
+  height: 3px; background: #f0f0f0; z-index: 0;
+}
+[data-theme="dark"] .cs-step-wrap::before { background: #374151; }
+.cs-step-progress {
+  position: absolute;
+  top: 20px; left: 20px; height: 3px;
+  background: linear-gradient(90deg, var(--hijau), var(--biru));
+  z-index: 1; border-radius: 3px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+.cs-step {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; text-align: center; position: relative; z-index: 2;
+}
+.cs-step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .82rem; font-weight: 900; margin-bottom: .6rem;
+  border: 3px solid #f0f0f0;
+  background: white; color: var(--abu);
+  transition: all .5s cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme="dark"] .cs-step-num { background: #1F2937; border-color: #374151; }
+.cs-step.done .cs-step-num  { background: var(--hijau); border-color: var(--hijau); color: white; }
+.cs-step.active .cs-step-num {
+  background: white; border-color: var(--hijau); color: var(--hijau);
+  box-shadow: 0 0 0 4px rgba(46,125,50,.2);
+  animation: pulse-step 2s infinite;
+}
+[data-theme="dark"] .cs-step.active .cs-step-num { background: #1F2937; }
+@keyframes pulse-step {
+  0%,100% { box-shadow: 0 0 0 4px rgba(46,125,50,.2); }
+  50%      { box-shadow: 0 0 0 8px rgba(46,125,50,.08); }
+}
+.cs-step-label { font-size: .65rem; font-weight: 700; color: var(--abu); line-height: 1.3; max-width: 70px; }
+.cs-step.done .cs-step-label, .cs-step.active .cs-step-label { color: var(--hijau-tua); }
+[data-theme="dark"] .cs-step.done .cs-step-label,
+[data-theme="dark"] .cs-step.active .cs-step-label { color: #86EFAC; }
+
+/* ── INFO GRID ───────────────────────────────────────────── */
+.cs-info-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: .8rem; padding: 0 2rem 2rem;
+}
+@media(max-width:576px) { .cs-info-grid { grid-template-columns: 1fr; } }
+.cs-info-item {
+  background: var(--bg-light); border-radius: 14px; padding: .85rem 1rem;
+  border: 1px solid rgba(0,0,0,.04);
+}
+[data-theme="dark"] .cs-info-item { background: #111827; border-color: #374151; }
+.cs-info-label { font-size: .68rem; color: var(--abu); font-weight: 600; margin-bottom: .2rem; }
+.cs-info-val   { font-size: .88rem; font-weight: 800; color: var(--teks-gelap); }
+
+/* ── ACTION BUTTONS ─────────────────────────────────────── */
+.cs-actions { padding: 1.2rem 2rem 2rem; display: flex; gap: .8rem; flex-wrap: wrap; }
+
+/* ── LOADING SKELETON ──────────────────────────────────── */
+.cs-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 10px; height: 20px;
+}
+[data-theme="dark"] .cs-skeleton {
+  background: linear-gradient(90deg, #1F2937 25%, #374151 50%, #1F2937 75%);
+  background-size: 200% 100%;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── ERROR CARD ──────────────────────────────────────────── */
+.cs-error {
+  background: white; border-radius: 24px; padding: 2.5rem;
+  text-align: center; box-shadow: 0 12px 50px rgba(0,0,0,.1);
+  animation: slideUp .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+[data-theme="dark"] .cs-error { background: #1F2937; }
+
+/* ── TAHAPAN SIDEBAR ─────────────────────────────────────── */
+.tahap-item {
+  display: flex; gap: .9rem; align-items: flex-start;
+  padding: .75rem .9rem; border-radius: 14px;
+  border-left: 3px solid transparent;
+  transition: all .2s;
+}
+.tahap-item:hover { background: var(--abu-terang); }
+.tahap-item.active { background: rgba(46,125,50,.06); border-left-color: var(--hijau); }
+.tahap-num {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .78rem; font-weight: 900;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO SECTION ──────────────────────────────────────────── -->
+<div class="cs-hero">
+  <div class="container" style="position:relative;z-index:2;">
+
+    <!-- Badge -->
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(249,168,37,.12);border:1px solid rgba(249,168,37,.3);color:#F9A825;padding:5px 16px;border-radius:25px;font-size:.72rem;font-weight:800;letter-spacing:.5px;margin-bottom:.9rem;">
+      <span style="width:7px;height:7px;border-radius:50%;background:#F9A825;animation:blink 1.5s infinite;"></span>
+      REAL-TIME STATUS TRACKER
+    </div>
+
+    <h1 style="font-size:1.9rem;font-weight:900;color:white;margin-bottom:.4rem;font-family:'Plus Jakarta Sans',sans-serif;">
+      Cek Status Pendaftaran
+    </h1>
+    <p style="color:rgba(255,255,255,.55);font-size:.88rem;margin-bottom:2rem;">
+      Masukkan nomor pendaftaran untuk melihat progres seleksimu secara real-time
+    </p>
+
+    <!-- Search Card -->
+    <div class="cs-search-card">
+      <div class="cs-input-wrap">
+        <i class="bi bi-hash cs-input-icon"></i>
+        <input type="text" id="inputNoDaftar" class="cs-input"
+          placeholder="PTK2-2025-0001"
+          value="{{ no_daftar_default }}"
+          autocomplete="off" spellcheck="false">
+        <button class="cs-btn" id="btnCek" onclick="cekStatus()">
+          <i class="bi bi-search"></i>
+          <span>Cek Status</span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.9rem;">
+        <i class="bi bi-shield-lock-fill" style="color:var(--hijau);font-size:.8rem;"></i>
+        <span style="font-size:.72rem;color:var(--abu);">Data terlindungi — hanya kamu yang bisa melihat status pendaftaranmu</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ─────────────────────────────────────────── -->
+<section style="background:var(--bg-light);padding:2.5rem 0 4rem;">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- Kolom Utama: Result -->
+      <div class="col-lg-8">
+        <div id="result-area">
+          <!-- Default state: tips -->
+          <div id="default-state">
+            <div style="background:white;border-radius:20px;padding:2rem;box-shadow:var(--bayangan);margin-bottom:1rem;">
+              <h6 style="font-weight:800;margin-bottom:1.2rem;color:var(--teks-gelap);">
+                <i class="bi bi-lightbulb-fill me-2" style="color:#F9A825;"></i>Cara Cek Status
+              </h6>
+              <div class="d-flex flex-column gap-3">
+                {% for i, tip, icon in [
+                  (1, 'Masukkan Nomor Pendaftaran yang kamu terima via WhatsApp/email setelah mendaftar', 'bi-123'),
+                  (2, 'Format nomor: PTK2-2025-XXXX (4 digit angka di belakang)', 'bi-input-cursor-text'),
+                  (3, 'Klik tombol "Cek Status" atau tekan Enter', 'bi-search'),
+                  (4, 'Status akan muncul beserta progress tahapan seleksimu', 'bi-bar-chart-steps'),
+                ] %}
+                <div style="display:flex;gap:.9rem;align-items:flex-start;">
+                  <div style="width:30px;height:30px;border-radius:50%;background:var(--hijau-terang);color:var(--hijau-tua);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;flex-shrink:0;">{{ i }}</div>
+                  <div style="font-size:.83rem;color:var(--teks-medium);padding-top:.3rem;">{{ tip }}</div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- CTA Daftar -->
+            <div style="background:linear-gradient(135deg,var(--hijau),var(--biru-tua));border-radius:20px;padding:1.8rem;color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+              <div>
+                <div style="font-weight:800;font-size:1rem;margin-bottom:.3rem;">Belum punya nomor pendaftaran?</div>
+                <div style="font-size:.8rem;opacity:.75;">Daftar sekarang — 100% gratis, beasiswa penuh YBM PLN</div>
+              </div>
+              <a href="{{ url_for('pendaftaran') }}" style="background:white;color:var(--hijau-tua);padding:.6rem 1.4rem;border-radius:50px;font-weight:800;font-size:.82rem;text-decoration:none;white-space:nowrap;">
+                <i class="bi bi-pencil-square me-1"></i>Daftar Sekarang
+              </a>
+            </div>
+          </div>
+
+          <!-- Result akan muncul di sini -->
+          <div id="result-content" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+
+        <!-- Status Legend -->
+        <div style="background:white;border-radius:20px;padding:1.5rem;box-shadow:var(--bayangan);margin-bottom:1rem;">
+          <h6 style="font-weight:800;font-size:.85rem;margin-bottom:1rem;color:var(--teks-gelap);">
+            <i class="bi bi-circle-half me-2 text-success"></i>Arti Status Pendaftaran
+          </h6>
+          {% for status, color, icon, desc in [
+            ('PENDING',  '#F57F17', 'bi-hourglass-split', 'Menunggu proses admin'),
+            ('PROSES',   '#1565C0', 'bi-arrow-repeat',    'Sedang dalam tahap seleksi'),
+            ('DITERIMA', '#2E7D32', 'bi-check-circle-fill','Selamat! Kamu lolos!'),
+            ('DITOLAK',  '#C62828', 'bi-x-circle-fill',   'Belum berhasil kali ini'),
+          ] %}
+          <div style="display:flex;align-items:center;gap:.8rem;padding:.6rem .7rem;border-radius:12px;border-left:3px solid {{ color }};margin-bottom:.5rem;background:{{ color }}08;">
+            <i class="bi {{ icon }}" style="color:{{ color }};font-size:1rem;flex-shrink:0;"></i>
+            <div>
+              <div style="font-size:.75rem;font-weight:800;color:{{ color }};">{{ status }}</div>
+              <div style="font-size:.68rem;color:var(--abu);">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Tahapan Seleksi -->
+        <div style="background:white;border-radius:20px;padding:1.5rem;box-shadow:var(--bayangan);margin-bottom:1rem;">
+          <h6 style="font-weight:800;font-size:.85rem;margin-bottom:1rem;color:var(--teks-gelap);">
+            <i class="bi bi-diagram-3-fill me-2 text-success"></i>5 Tahapan Seleksi
+          </h6>
+          {% for i, step, desc, color in [
+            (1,'Daftar Online','Isi form pendaftaran','var(--hijau)'),
+            (2,'Seleksi Admin','Verifikasi data & dokumen','var(--biru)'),
+            (3,'Tes IT Dasar','Ujian logika & IT online','#E65100'),
+            (4,'Wawancara','Motivasi & kesiapan boarding','#6A1B9A'),
+            (5,'Pengumuman','Hasil via WhatsApp & website','#F57F17'),
+          ] %}
+          <div class="tahap-item" id="tahap-{{ i }}">
+            <div class="tahap-num" style="background:{{ color }}15;color:{{ color }};">{{ i }}</div>
+            <div>
+              <div style="font-size:.8rem;font-weight:700;color:var(--teks-gelap);">{{ step }}</div>
+              <div style="font-size:.7rem;color:var(--abu);">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Bantuan -->
+        <div style="background:white;border-radius:20px;padding:1.5rem;box-shadow:var(--bayangan);">
+          <h6 style="font-weight:800;font-size:.85rem;margin-bottom:1rem;">
+            <i class="bi bi-headset me-2 text-success"></i>Butuh Bantuan?
+          </h6>
+          <a href="https://wa.me/6281234567890?text=Halo%20PeTIK%20II%20Jombang%2C%20saya%20ingin%20menanyakan%20status%20pendaftaran%20saya."
+             target="_blank" class="btn-hijau w-100 justify-content-center mb-2">
+            <i class="bi bi-whatsapp"></i> Chat WhatsApp
+          </a>
+          <a href="{{ url_for('kontak') }}" class="btn btn-outline-success rounded-pill w-100" style="font-size:.82rem;">
+            <i class="bi bi-envelope me-1"></i> Halaman Kontak
+          </a>
+          <div style="margin-top:1rem;padding:.8rem;background:var(--bg-light);border-radius:10px;font-size:.73rem;color:var(--abu);line-height:1.8;text-align:center;">
+            <strong style="color:var(--teks-gelap);">Jam Layanan</strong><br>
+            Senin – Sabtu · 08.00 – 16.00 WIB
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+/* ── STEP CONFIG ─────────────────────────────────────────────── */
+const STEPS = [
+  { label: 'Daftar', icon: 'bi-pencil-square' },
+  { label: 'Seleksi Admin', icon: 'bi-file-earmark-check' },
+  { label: 'Tes IT', icon: 'bi-laptop' },
+  { label: 'Wawancara', icon: 'bi-camera-video' },
+  { label: 'Pengumuman', icon: 'bi-megaphone' },
+];
+
+const STATUS_CONFIG = {
+  'PENDING':  { color:'#F57F17', bg:'#FFF8E1', icon:'bi-hourglass-split',   label:'Menunggu Proses' },
+  'PROSES':   { color:'#1565C0', bg:'#E3F2FD', icon:'bi-arrow-repeat',       label:'Sedang Diproses' },
+  'DITERIMA': { color:'#2E7D32', bg:'#E8F5E9', icon:'bi-check-circle-fill',  label:'DITERIMA 🎉' },
+  'DITOLAK':  { color:'#C62828', bg:'#FFEBEE', icon:'bi-x-circle-fill',      label:'Tidak Lolos' },
+};
+
+/* ── CEK STATUS FUNCTION ─────────────────────────────────────── */
+async function cekStatus() {
+  const input  = document.getElementById('inputNoDaftar');
+  const no     = input.value.trim().toUpperCase();
+  const btn    = document.getElementById('btnCek');
+  const result = document.getElementById('result-content');
+  const def    = document.getElementById('default-state');
+
+  if (!no) { input.focus(); shakeInput(input); return; }
+
+  // Loading state
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mencari...';
+  btn.disabled  = true;
+  def.style.display    = 'none';
+  result.style.display = 'block';
+  result.innerHTML     = loadingSkeleton();
+
+  try {
+    const resp = await fetch(`/api/cek_status?no_daftar=${encodeURIComponent(no)}`);
+    const data = await resp.json();
+
+    if (data.error) {
+      result.innerHTML = renderError(no, data.error);
+    } else {
+      result.innerHTML = renderResult(data);
+      animateStepper(data.tahap_seleksi || 1);
+      highlightTahap(data.tahap_seleksi || 1);
+    }
+  } catch(e) {
+    result.innerHTML = renderError(no, 'Koneksi bermasalah. Coba lagi.');
+  } finally {
+    btn.innerHTML = '<i class="bi bi-search"></i><span>Cek Status</span>';
+    btn.disabled  = false;
+  }
+
+  // Update URL
+  history.replaceState(null,'',`?no_daftar=${encodeURIComponent(no)}`);
+}
+
+/* ── RENDER RESULT ───────────────────────────────────────────── */
+function renderResult(d) {
+  const sc  = STATUS_CONFIG[d.status_pendaftaran] || STATUS_CONFIG['PENDING'];
+  const tgl = d.created_at ? new Date(d.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '—';
+  const initials = (d.nama_lengkap||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  const tahap = d.tahap_seleksi || 1;
+
+  // Progress %: tahap 1 = 0%, 2 = 25%, 3 = 50%, 4 = 75%, 5 = 100%
+  const progPct = Math.min(100, ((tahap - 1) / 4) * 100);
+
+  return `
+  <div class="cs-result cs-result-card">
+
+    <!-- Header -->
+    <div class="cs-result-header">
+      <div class="cs-avatar" style="background:linear-gradient(135deg,${sc.color},${sc.color}90);color:${sc.color};">
+        ${initials}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:1.05rem;font-weight:900;color:var(--teks-gelap);margin-bottom:.3rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          ${d.nama_lengkap || '—'}
+        </div>
+        <div style="font-size:.75rem;color:var(--abu);margin-bottom:.5rem;">
+          <i class="bi bi-hash"></i> ${d.no_daftar}  &nbsp;·&nbsp;
+          <i class="bi bi-calendar3"></i> Daftar ${tgl}
+        </div>
+        <span class="cs-status-badge status-${d.status_pendaftaran || 'PENDING'}">
+          <i class="bi ${sc.icon}"></i>
+          ${sc.label}
+        </span>
+      </div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="cs-stepper">
+      <h6 style="font-size:.82rem;font-weight:800;margin-bottom:1.2rem;color:var(--teks-gelap);">
+        <i class="bi bi-bar-chart-steps me-2 text-success"></i>Progress Tahapan Seleksi
+      </h6>
+      <div class="cs-step-wrap" id="stepper-wrap">
+        <div class="cs-step-progress" id="step-progress" style="width:0%;"></div>
+        ${STEPS.map((s,i) => `
+          <div class="cs-step" id="step-${i+1}">
+            <div class="cs-step-num">
+              ${i+1 < tahap ? '<i class="bi bi-check2" style="font-size:.9rem;"></i>' : (i+1)}
+            </div>
+            <div class="cs-step-label">${s.label}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Keterangan tahap aktif -->
+      <div style="margin-top:1.2rem;padding:.9rem 1rem;border-radius:14px;background:${sc.color}10;border:1px solid ${sc.color}25;">
+        <div style="font-size:.8rem;font-weight:800;color:${sc.color};margin-bottom:.2rem;">
+          <i class="bi ${sc.icon} me-1"></i>Tahap ${tahap}: ${STEPS[tahap-1]?.label || '—'}
+        </div>
+        <div style="font-size:.75rem;color:var(--abu);">
+          ${getStepDesc(tahap, d.status_pendaftaran)}
+        </div>
+        ${d.catatan_admin ? `<div style="margin-top:.5rem;font-size:.75rem;padding:.6rem .8rem;background:white;border-radius:10px;color:var(--teks-medium);border-left:3px solid ${sc.color};">
+          <strong>Catatan Admin:</strong> ${d.catatan_admin}</div>` : ''}
+      </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="cs-info-grid">
+      ${infoItem('bi-mortarboard-fill','Program',d.nama_program || d.program_dipilih || '—')}
+      ${infoItem('bi-people-fill','Gelombang',d.gelombang || '—')}
+      ${infoItem('bi-geo-alt-fill','Asal Daerah',d.kota_asal || d.provinsi_asal || '—')}
+      ${infoItem('bi-telephone-fill','Kontak',d.no_hp || '—')}
+    </div>
+
+    <!-- Actions -->
+    <div class="cs-actions">
+      <a href="/kartu/${d.no_daftar}" target="_blank"
+         style="display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.3rem;background:linear-gradient(135deg,var(--hijau),var(--hijau-tua));color:white;border-radius:50px;font-size:.8rem;font-weight:800;text-decoration:none;">
+        <i class="bi bi-download"></i> Download Kartu
+      </a>
+      <a href="https://wa.me/6281234567890?text=Halo%20PeTIK%2C%20saya%20${encodeURIComponent(d.nama_lengkap||'')}%20dengan%20nomor%20${d.no_daftar}%20ingin%20menanyakan%20status%20pendaftaran."
+         target="_blank"
+         style="display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.3rem;background:rgba(37,211,102,.1);color:#25D366;border:1.5px solid rgba(37,211,102,.25);border-radius:50px;font-size:.8rem;font-weight:800;text-decoration:none;">
+        <i class="bi bi-whatsapp"></i> Tanya Admin
+      </a>
+      <button onclick="document.getElementById('result-content').style.display='none';document.getElementById('default-state').style.display='block';document.getElementById('inputNoDaftar').value='';document.getElementById('inputNoDaftar').focus();"
+         style="display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.1rem;background:transparent;color:var(--abu);border:1.5px solid var(--abu-terang);border-radius:50px;font-size:.8rem;font-weight:700;cursor:pointer;">
+        <i class="bi bi-arrow-left"></i> Cek Nomor Lain
+      </button>
+    </div>
+
+  </div>`;
+}
+
+function infoItem(icon, label, val) {
+  return `<div class="cs-info-item">
+    <div class="cs-info-label"><i class="bi ${icon} me-1"></i>${label}</div>
+    <div class="cs-info-val">${val}</div>
+  </div>`;
+}
+
+function getStepDesc(tahap, status) {
+  const descs = {
+    1: 'Pendaftaran berhasil diterima. Tim admin sedang memproses berkasmu.',
+    2: 'Dokumen dan data sedang diverifikasi oleh tim administrasi PeTIK.',
+    3: 'Kamu dipanggil untuk mengikuti tes kemampuan IT dasar secara online.',
+    4: 'Selamat! Kamu lolos tes IT. Jadwal wawancara akan dihubungi via WhatsApp.',
+    5: status==='DITERIMA' ? '🎉 Selamat! Kamu resmi diterima sebagai santri PeTIK II Jombang!' : status==='DITOLAK' ? 'Mohon maaf, kamu belum berhasil di seleksi kali ini. Tetap semangat!' : 'Pengumuman akhir sedang diproses.',
+  };
+  return descs[tahap] || '—';
+}
+
+/* ── RENDER ERROR ────────────────────────────────────────────── */
+function renderError(no, msg) {
+  return `
+  <div class="cs-error">
+    <div style="width:72px;height:72px;background:#FFF3CD;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;font-size:2rem;">🔍</div>
+    <h5 style="font-weight:900;color:var(--teks-gelap);margin-bottom:.5rem;">Nomor Tidak Ditemukan</h5>
+    <p style="font-size:.85rem;color:var(--abu);margin-bottom:1.5rem;">${msg}</p>
+    <div style="background:var(--bg-light);border-radius:14px;padding:1rem;text-align:left;margin-bottom:1.5rem;font-size:.8rem;color:var(--teks-medium);">
+      <strong>Pastikan:</strong>
+      <ul style="margin:.5rem 0 0;padding-left:1.2rem;">
+        <li>Format: <code style="background:rgba(46,125,50,.1);color:var(--hijau);padding:1px 6px;border-radius:5px;">PTK2-2025-XXXX</code></li>
+        <li>Nomor diterima via WhatsApp/email setelah mendaftar</li>
+        <li>Tidak ada spasi atau karakter ekstra</li>
+      </ul>
+    </div>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <button onclick="document.getElementById('result-content').style.display='none';document.getElementById('default-state').style.display='block';document.getElementById('inputNoDaftar').focus();"
+        style="padding:.55rem 1.4rem;border-radius:50px;border:1.5px solid var(--abu-terang);background:transparent;color:var(--teks-gelap);font-weight:700;font-size:.82rem;cursor:pointer;">
+        <i class="bi bi-arrow-left me-1"></i>Coba Lagi
+      </button>
+      <a href="{{ url_for('pendaftaran') }}"
+        style="padding:.55rem 1.4rem;border-radius:50px;background:linear-gradient(135deg,var(--hijau),var(--hijau-tua));color:white;font-weight:700;font-size:.82rem;text-decoration:none;">
+        <i class="bi bi-pencil-square me-1"></i>Daftar Sekarang
+      </a>
+    </div>
+  </div>`;
+}
+
+/* ── LOADING SKELETON ────────────────────────────────────────── */
+function loadingSkeleton() {
+  return `<div style="background:white;border-radius:24px;padding:2rem;box-shadow:var(--bayangan-md);">
+    <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem;">
+      <div class="cs-skeleton" style="width:64px;height:64px;border-radius:50%;flex-shrink:0;"></div>
+      <div style="flex:1;">
+        <div class="cs-skeleton" style="width:60%;margin-bottom:.5rem;"></div>
+        <div class="cs-skeleton" style="width:40%;height:14px;margin-bottom:.5rem;"></div>
+        <div class="cs-skeleton" style="width:100px;height:28px;border-radius:50px;"></div>
+      </div>
+    </div>
+    <div class="cs-skeleton" style="width:180px;height:16px;margin-bottom:1rem;"></div>
+    <div style="display:flex;gap:0;margin-bottom:1.5rem;">
+      ${[1,2,3,4,5].map(()=>`<div style="flex:1;text-align:center;"><div class="cs-skeleton" style="width:40px;height:40px;border-radius:50%;margin:0 auto .5rem;"></div><div class="cs-skeleton" style="width:50px;height:12px;margin:0 auto;"></div></div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+      ${[1,2,3,4].map(()=>`<div class="cs-skeleton" style="height:60px;border-radius:14px;"></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ── ANIMATE STEPPER ─────────────────────────────────────────── */
+function animateStepper(tahap) {
+  setTimeout(() => {
+    for (let i = 1; i <= 5; i++) {
+      const el = document.getElementById(`step-${i}`);
+      if (!el) continue;
+      el.classList.remove('done','active');
+      if (i < tahap)  el.classList.add('done');
+      if (i === tahap) el.classList.add('active');
+    }
+    const pct = Math.min(100, ((tahap-1)/4)*100);
+    const bar = document.getElementById('step-progress');
+    if (bar) bar.style.width = pct + '%';
+  }, 200);
+}
+
+function highlightTahap(tahap) {
+  document.querySelectorAll('.tahap-item').forEach((el,i) => {
+    el.classList.toggle('active', i+1 === tahap);
+  });
+}
+
+function shakeInput(el) {
+  el.style.animation = 'none';
+  el.style.borderColor = '#DC2626';
+  el.style.boxShadow = '0 0 0 4px rgba(220,38,38,.15)';
+  setTimeout(() => { el.style.borderColor=''; el.style.boxShadow=''; }, 1000);
+}
+
+/* ── ENTER KEY ───────────────────────────────────────────────── */
+document.getElementById('inputNoDaftar').addEventListener('keydown', e => {
+  if (e.key === 'Enter') cekStatus();
+});
+
+/* ── AUTO CEK DARI URL ───────────────────────────────────────── */
+const urlNo = new URLSearchParams(location.search).get('no_daftar');
+if (urlNo) {
+  document.getElementById('inputNoDaftar').value = urlNo;
+  setTimeout(cekStatus, 400);
+}
+</script>
+{% endblock %}

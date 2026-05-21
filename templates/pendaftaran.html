@@ -1,0 +1,945 @@
+{% extends 'base.html' %}
+{% block title %}Pendaftaran Santri — PeTIK II Jombang{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══ WIZARD CONTAINER ══════════════════════════════════════════ */
+.wizard-wrap {
+  max-width: 780px; margin: 0 auto;
+}
+
+/* ══ STEP INDICATOR ═══════════════════════════════════════════ */
+.wizard-steps {
+  display: flex; align-items: center;
+  justify-content: center; gap: 0;
+  margin-bottom: 2.5rem;
+  padding: 0 1rem;
+}
+.wizard-step-item {
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; flex: 1; max-width: 140px;
+}
+.wizard-step-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px; left: 60%; width: 80%; height: 2px;
+  background: var(--abu-mid);
+  transition: background .4s ease;
+  z-index: 0;
+}
+.wizard-step-item.done:not(:last-child)::after,
+.wizard-step-item.active:not(:last-child)::after {
+  background: linear-gradient(90deg, var(--hijau), var(--emas));
+}
+.step-bubble {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: .9rem;
+  border: 2px solid var(--abu-mid);
+  background: white; color: var(--abu);
+  position: relative; z-index: 1;
+  transition: all .35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.wizard-step-item.active .step-bubble {
+  background: linear-gradient(135deg, var(--hijau), #43A047);
+  border-color: var(--hijau);
+  color: white;
+  transform: scale(1.15);
+  box-shadow: 0 6px 20px rgba(46,125,50,.4);
+}
+.wizard-step-item.done .step-bubble {
+  background: linear-gradient(135deg, #43A047, #66BB6A);
+  border-color: var(--hijau);
+  color: white;
+}
+.wizard-step-item.done .step-bubble::after {
+  content: '✓';
+}
+.wizard-step-item.done .step-num { display: none; }
+.step-label {
+  font-size: .65rem; font-weight: 700; margin-top: .45rem;
+  color: var(--abu); text-align: center; letter-spacing: .3px;
+  text-transform: uppercase; transition: color .3s;
+}
+.wizard-step-item.active .step-label { color: var(--hijau); }
+.wizard-step-item.done .step-label { color: #43A047; }
+
+/* ══ PROGRESS BAR ═════════════════════════════════════════════ */
+.wizard-progress-wrap {
+  background: var(--abu-terang); border-radius: 10px;
+  height: 6px; margin-bottom: 2rem; overflow: hidden;
+}
+.wizard-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hijau), var(--emas));
+  border-radius: 10px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 10px rgba(249,168,37,.4);
+}
+
+/* ══ STEP PANELS ══════════════════════════════════════════════ */
+.wizard-panel {
+  display: none;
+  animation: panelIn .35s cubic-bezier(.4,0,.2,1) both;
+}
+.wizard-panel.active { display: block; }
+.wizard-panel.slide-out-left  { animation: panelOutLeft .25s ease forwards; }
+.wizard-panel.slide-in-right  { animation: panelInRight .35s cubic-bezier(.4,0,.2,1) forwards; }
+.wizard-panel.slide-out-right { animation: panelOutRight .25s ease forwards; }
+.wizard-panel.slide-in-left   { animation: panelInLeft  .35s cubic-bezier(.4,0,.2,1) forwards; }
+
+@keyframes panelIn       { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+@keyframes panelOutLeft  { from{opacity:1;transform:none} to{opacity:0;transform:translateX(-40px)} }
+@keyframes panelInRight  { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:none} }
+@keyframes panelOutRight { from{opacity:1;transform:none} to{opacity:0;transform:translateX(40px)} }
+@keyframes panelInLeft   { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:none} }
+
+/* ══ PANEL HEADER ═════════════════════════════════════════════ */
+.panel-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.8rem; padding-bottom: 1.2rem;
+  border-bottom: 2px solid var(--abu-terang);
+}
+.panel-icon {
+  width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+}
+.panel-icon.green { background: linear-gradient(135deg,#E8F5E9,#C8E6C9); color: var(--hijau-tua); }
+.panel-icon.blue  { background: linear-gradient(135deg,#E3F2FD,#BBDEFB); color: var(--biru-tua); }
+.panel-icon.gold  { background: linear-gradient(135deg,#FFF8E1,#FFE082); color: #E65100; }
+.panel-icon.purple{ background: linear-gradient(135deg,#F3E5F5,#E1BEE7); color: #6A1B9A; }
+
+/* ══ REVIEW CARD ══════════════════════════════════════════════ */
+.review-section {
+  background: var(--bg-light); border-radius: 14px;
+  padding: 1.2rem 1.4rem; margin-bottom: 1rem;
+  border: 1px solid var(--abu-terang);
+}
+.review-section h6 {
+  font-size: .75rem; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--hijau-tua);
+  margin-bottom: .8rem; display: flex; align-items: center; gap: .5rem;
+}
+.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .8rem; }
+.review-item { font-size: .82rem; }
+.review-item .lbl { color: var(--abu); font-size: .72rem; display: block; margin-bottom: .1rem; }
+.review-item .val { font-weight: 700; color: var(--teks-gelap); word-break: break-word; }
+
+/* ══ SUCCESS SCREEN ═══════════════════════════════════════════ */
+.wizard-success {
+  display: none; text-align: center; padding: 3rem 2rem;
+  animation: panelIn .5s ease both;
+}
+.success-icon-wrap {
+  width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 1.5rem;
+  background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+  display: flex; align-items: center; justify-content: center;
+  animation: successPop .6s cubic-bezier(.34,1.56,.64,1) .2s both;
+  box-shadow: 0 10px 40px rgba(46,125,50,.3);
+}
+.success-icon-wrap i { font-size: 3rem; color: var(--hijau); }
+@keyframes successPop {
+  from{transform:scale(0) rotate(-30deg);opacity:0}
+  to{transform:scale(1) rotate(0);opacity:1}
+}
+.no-daftar-badge {
+  display: inline-block; background: linear-gradient(135deg,var(--hijau),#43A047);
+  color: white; font-size: 1.6rem; font-weight: 900; letter-spacing: 3px;
+  padding: .8rem 2rem; border-radius: 50px;
+  box-shadow: 0 8px 30px rgba(46,125,50,.4);
+  margin: 1rem 0;
+  animation: panelIn .4s .5s ease both;
+}
+.confetti-piece {
+  position: fixed; top: -10px;
+  animation: confettiFall linear forwards;
+  pointer-events: none; z-index: 9999;
+  border-radius: 2px;
+}
+@keyframes confettiFall {
+  to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* ══ PROGRAM SELECTOR CARDS ═══════════════════════════════════ */
+.program-select-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: .8rem;
+}
+.program-card-select {
+  border: 2px solid var(--abu-mid); border-radius: 14px;
+  padding: 1rem; cursor: pointer;
+  transition: all .25s cubic-bezier(.34,1.56,.64,1);
+  background: white; position: relative;
+}
+.program-card-select:hover { transform: translateY(-4px); border-color: var(--hijau); }
+.program-card-select.selected {
+  border-color: var(--hijau); background: var(--hijau-terang);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(46,125,50,.2);
+}
+.program-card-select.selected::after {
+  content: '✓'; position: absolute; top: 8px; right: 10px;
+  background: var(--hijau); color: white; width: 22px; height: 22px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 800;
+}
+.program-card-select input { display: none; }
+.program-card-select .prog-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+.program-card-select .prog-name { font-size: .82rem; font-weight: 800; color: var(--teks-gelap); }
+.program-card-select .prog-dur  { font-size: .7rem; color: var(--abu); margin-top: .2rem; }
+
+/* ══ FLOATING STEP COUNTER ════════════════════════════════════ */
+.step-counter-badge {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: rgba(46,125,50,.1); border: 1px solid rgba(46,125,50,.2);
+  color: var(--hijau-tua); padding: 4px 12px; border-radius: 20px;
+  font-size: .72rem; font-weight: 700; margin-bottom: 1.5rem;
+}
+
+/* ══ TOMBOL NAV ═══════════════════════════════════════════════ */
+.wizard-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 2rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--abu-terang);
+}
+.btn-wizard-prev {
+  background: var(--abu-terang); border: 1.5px solid var(--abu-mid);
+  color: var(--teks-medium); border-radius: 50px; padding: .7rem 1.8rem;
+  font-weight: 700; font-size: .88rem; cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; gap: .5rem;
+}
+.btn-wizard-prev:hover { background: var(--abu-mid); }
+.btn-wizard-next {
+  background: linear-gradient(135deg, var(--hijau), #43A047);
+  border: none; color: white; border-radius: 50px;
+  padding: .75rem 2rem; font-weight: 800; font-size: .92rem;
+  cursor: pointer; transition: all .3s;
+  display: flex; align-items: center; gap: .6rem;
+  box-shadow: 0 5px 20px rgba(46,125,50,.35);
+}
+.btn-wizard-next:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(46,125,50,.45); }
+.btn-wizard-submit {
+  background: linear-gradient(135deg, #F57F17, #F9A825);
+  border: none; color: #1B5E20; border-radius: 50px;
+  padding: .85rem 2.5rem; font-weight: 900; font-size: 1rem;
+  cursor: pointer; transition: all .3s;
+  display: flex; align-items: center; gap: .7rem;
+  box-shadow: 0 6px 25px rgba(249,168,37,.45);
+}
+.btn-wizard-submit:hover { transform: translateY(-3px); box-shadow: 0 10px 35px rgba(249,168,37,.55); }
+
+/* ══ FIELD ERRORS ═════════════════════════════════════════════ */
+.field-error { color: #e53935; font-size: .73rem; margin-top: .25rem; display: none; }
+.form-control.is-error, .form-select.is-error { border-color: #e53935; }
+
+/* Dark mode */
+[data-theme="dark"] .step-bubble { background: #1F2937; border-color: #374151; color: #9CA3AF; }
+[data-theme="dark"] .wizard-step-item.active .step-bubble { background: linear-gradient(135deg,var(--hijau),#43A047); color:white; border-color:var(--hijau); }
+[data-theme="dark"] .program-card-select { background: #1F2937; border-color: #374151; }
+[data-theme="dark"] .program-card-select.selected { background: rgba(46,125,50,.2); }
+[data-theme="dark"] .review-section { background: #1F2937; border-color: #374151; }
+[data-theme="dark"] .review-item .val { color: #F9FAFB; }
+[data-theme="dark"] .wizard-progress-wrap { background: #1F2937; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Pendaftaran Santri</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Pendaftaran</li>
+    </ol></nav>
+  </div>
+</div>
+
+<section class="section-py">
+  <div class="container">
+    <div class="row g-5">
+
+      <!-- ══ WIZARD FORM ══════════════════════════════════════ -->
+      <div class="col-lg-8">
+        <div class="admin-card reveal">
+          <div class="admin-card-body">
+
+            <!-- Step Indicators -->
+            <div class="wizard-steps" id="wizard-steps">
+              {% for num, label, icon in [
+                (1,'Data Pribadi','bi-person-fill'),
+                (2,'Data Orang Tua','bi-house-heart-fill'),
+                (3,'Program','bi-mortarboard-fill'),
+                (4,'Review','bi-clipboard-check-fill'),
+              ] %}
+              <div class="wizard-step-item {% if loop.first %}active{% endif %}" data-step="{{ num }}">
+                <div class="step-bubble">
+                  <span class="step-num">{{ num }}</span>
+                </div>
+                <div class="step-label">{{ label }}</div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="wizard-progress-wrap">
+              <div class="wizard-progress-bar" id="wizard-progress" style="width:25%"></div>
+            </div>
+
+            <!-- Form wrapper -->
+            <form method="POST" id="wizard-form" novalidate>
+
+              <!-- ══ STEP 1: Data Pribadi ══════════════════════ -->
+              <div class="wizard-panel active" id="step-1">
+                <div class="step-counter-badge">
+                  <i class="bi bi-1-circle-fill"></i> Langkah 1 dari 4
+                </div>
+                <div class="panel-header">
+                  <div class="panel-icon green"><i class="bi bi-person-fill"></i></div>
+                  <div>
+                    <h5 class="fw-800 mb-1">Data Pribadi</h5>
+                    <p style="font-size:.82rem;color:var(--abu);margin:0;">Isi data diri kamu dengan lengkap dan benar sesuai KK/KTP</p>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_lengkap" id="f-nama" class="form-control" placeholder="Sesuai KK / KTP" required>
+                    <div class="field-error" id="err-nama">Nama lengkap wajib diisi</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Tempat Lahir <span class="text-danger">*</span></label>
+                    <input type="text" name="tempat_lahir" id="f-tlahir" class="form-control" required>
+                    <div class="field-error" id="err-tlahir">Tempat lahir wajib diisi</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal_lahir" id="f-tgl" class="form-control" required>
+                    <div class="field-error" id="err-tgl">Tanggal lahir wajib diisi</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" class="form-select">
+                      <option value="L">Laki-laki</option>
+                      <option value="P">Perempuan</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">No. HP / WhatsApp <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="bi bi-whatsapp text-success"></i></span>
+                      <input type="tel" name="no_hp" id="f-hp" class="form-control" placeholder="08xx-xxxx-xxxx" required>
+                    </div>
+                    <div class="field-error" id="err-hp">No. HP wajib diisi</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="email@contoh.com">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
+                    <textarea name="alamat" id="f-alamat" class="form-control" rows="2" required placeholder="Jl. ... Rt/Rw ... Desa/Kel ..."></textarea>
+                    <div class="field-error" id="err-alamat">Alamat wajib diisi</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Kota/Kabupaten</label>
+                    <input type="text" name="kota" class="form-control">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Provinsi</label>
+                    <input type="text" name="provinsi" class="form-control">
+                  </div>
+                </div>
+                <div class="wizard-nav">
+                  <div></div>
+                  <button type="button" class="btn-wizard-next" onclick="goStep(2)">
+                    Data Orang Tua <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ STEP 2: Data Orang Tua ════════════════════ -->
+              <div class="wizard-panel" id="step-2">
+                <div class="step-counter-badge">
+                  <i class="bi bi-2-circle-fill"></i> Langkah 2 dari 4
+                </div>
+                <div class="panel-header">
+                  <div class="panel-icon blue"><i class="bi bi-house-heart-fill"></i></div>
+                  <div>
+                    <h5 class="fw-800 mb-1">Data Orang Tua / Wali</h5>
+                    <p style="font-size:.82rem;color:var(--abu);margin:0;">Data ini digunakan untuk proses verifikasi beasiswa</p>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label">Nama Orang Tua / Wali <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_orang_tua" id="f-ortu" class="form-control" required>
+                    <div class="field-error" id="err-ortu">Nama orang tua/wali wajib diisi</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Pekerjaan Orang Tua</label>
+                    <input type="text" name="pekerjaan_orang_tua" class="form-control" placeholder="Petani / Buruh / dll">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Penghasilan Bulanan</label>
+                    <select name="penghasilan_orang_tua" class="form-select">
+                      <option value="">-- Pilih --</option>
+                      <option value="<1jt">Di bawah Rp 1.000.000</option>
+                      <option value="1-2jt">Rp 1.000.000 – Rp 2.000.000</option>
+                      <option value="2-3jt">Rp 2.000.000 – Rp 3.000.000</option>
+                      <option value=">3jt">Di atas Rp 3.000.000</option>
+                    </select>
+                  </div>
+
+                  <!-- Info card -->
+                  <div class="col-12">
+                    <div style="background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border-radius:14px;padding:1rem 1.2rem;border-left:4px solid var(--biru);">
+                      <div style="font-size:.8rem;color:var(--biru-tua);font-weight:700;margin-bottom:.3rem;">
+                        <i class="bi bi-shield-check me-1"></i> Kerahasiaan Data Terjamin
+                      </div>
+                      <div style="font-size:.76rem;color:#1565C0;line-height:1.7;">
+                        Data orang tua hanya digunakan untuk keperluan seleksi beasiswa YBM PLN dan tidak akan disebarluaskan ke pihak manapun.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="wizard-nav">
+                  <button type="button" class="btn-wizard-prev" onclick="goStep(1)">
+                    <i class="bi bi-arrow-left"></i> Kembali
+                  </button>
+                  <button type="button" class="btn-wizard-next" onclick="goStep(3)">
+                    Pilih Program <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ STEP 3: Program & Motivasi ════════════════ -->
+              <div class="wizard-panel" id="step-3">
+                <div class="step-counter-badge">
+                  <i class="bi bi-3-circle-fill"></i> Langkah 3 dari 4
+                </div>
+                <div class="panel-header">
+                  <div class="panel-icon gold"><i class="bi bi-mortarboard-fill"></i></div>
+                  <div>
+                    <h5 class="fw-800 mb-1">Program & Motivasi</h5>
+                    <p style="font-size:.82rem;color:var(--abu);margin:0;">Pilih program yang sesuai dan ceritakan motivasimu</p>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Pendidikan Terakhir <span class="text-danger">*</span></label>
+                    <select name="pendidikan_terakhir" id="f-pend" class="form-select" required>
+                      <option value="">-- Pilih --</option>
+                      <option value="SMP/MTs">SMP / MTs</option>
+                      <option value="SMA/MA/SMK">SMA / MA / SMK</option>
+                      <option value="D3">D3</option>
+                      <option value="S1">S1</option>
+                    </select>
+                    <div class="field-error" id="err-pend">Pilih pendidikan terakhir</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Asal Sekolah</label>
+                    <input type="text" name="asal_sekolah" class="form-control" placeholder="Nama sekolah / instansi">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Gelombang Pendaftaran</label>
+                    <select name="gelombang" class="form-select">
+                      <option value="">-- Pilih Gelombang --</option>
+                      {% for g in gelombang_list %}
+                      <option value="{{ g.nama }} {{ g.tahun }}">{{ g.nama }} {{ g.tahun }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
+                  <!-- Program cards -->
+                  <div class="col-12">
+                    <label class="form-label">Program yang Dipilih <span class="text-danger">*</span></label>
+                    <div class="program-select-grid" id="prog-grid">
+                      {% set prog_icons = ['bi-hdd-network','bi-server','bi-code-slash','bi-stars'] %}
+                      {% set prog_colors = ['#2E7D32','#1565C0','#E65100','#6A1B9A'] %}
+                      {% for p in programs %}
+                      <label class="program-card-select">
+                        <input type="radio" name="program_dipilih" value="{{ p.id }}" required
+                          onchange="selectProgram(this)">
+                        <div class="prog-icon">
+                          <i class="bi {{ prog_icons[loop.index0 % 4] }}"
+                             style="color:{{ prog_colors[loop.index0 % 4] }};font-size:1.8rem;"></i>
+                        </div>
+                        <div class="prog-name">{{ p.nama }}</div>
+                        <div class="prog-dur"><i class="bi bi-clock me-1"></i>{{ p.durasi or '6 bulan' }}</div>
+                      </label>
+                      {% else %}
+                      <!-- Fallback jika DB kosong -->
+                      {% for name, icon, dur, clr in [
+                        ('Teknik Jaringan','bi-hdd-network','12 bulan','#2E7D32'),
+                        ('System Admin','bi-server','10 bulan','#1565C0'),
+                        ('Web Development','bi-code-slash','10 bulan','#E65100'),
+                        ('Softskill','bi-stars','6 bulan','#6A1B9A')
+                      ] %}
+                      <label class="program-card-select">
+                        <input type="radio" name="program_dipilih" value="{{ loop.index }}" required
+                          onchange="selectProgram(this)">
+                        <div class="prog-icon"><i class="bi {{ icon }}" style="color:{{ clr }};font-size:1.8rem;"></i></div>
+                        <div class="prog-name">{{ name }}</div>
+                        <div class="prog-dur"><i class="bi bi-clock me-1"></i>{{ dur }}</div>
+                      </label>
+                      {% endfor %}
+                      {% endfor %}
+                    </div>
+                    <div class="field-error" id="err-prog">Pilih salah satu program</div>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label">Motivasi Mendaftar <span class="text-danger">*</span></label>
+                    <textarea name="motivasi" id="f-motiv" class="form-control" rows="4" required
+                      placeholder="Ceritakan mengapa kamu ingin bergabung di PeTIK II Jombang..."></textarea>
+                    <div class="d-flex justify-content-between mt-1">
+                      <div class="field-error d-inline" id="err-motiv">Motivasi wajib diisi (min. 50 karakter)</div>
+                      <small style="color:var(--abu);font-size:.7rem;" id="motiv-count">0 / 50 min</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="wizard-nav">
+                  <button type="button" class="btn-wizard-prev" onclick="goStep(2)">
+                    <i class="bi bi-arrow-left"></i> Kembali
+                  </button>
+                  <button type="button" class="btn-wizard-next" onclick="goStep(4)">
+                    Review & Kirim <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ STEP 4: Review ════════════════════════════ -->
+              <div class="wizard-panel" id="step-4">
+                <div class="step-counter-badge" style="background:rgba(249,168,37,.1);border-color:rgba(249,168,37,.3);color:#E65100;">
+                  <i class="bi bi-4-circle-fill"></i> Langkah Terakhir — Periksa kembali!
+                </div>
+                <div class="panel-header">
+                  <div class="panel-icon purple"><i class="bi bi-clipboard-check-fill"></i></div>
+                  <div>
+                    <h5 class="fw-800 mb-1">Review Pendaftaran</h5>
+                    <p style="font-size:.82rem;color:var(--abu);margin:0;">Pastikan semua data sudah benar sebelum mengirim</p>
+                  </div>
+                </div>
+
+                <!-- Review data akan diisi JS -->
+                <div id="review-content"></div>
+
+                <!-- Persetujuan -->
+                <div style="background:linear-gradient(135deg,#E8F5E9,#F1F8E9);border-radius:14px;padding:1.1rem 1.3rem;border:1.5px solid rgba(46,125,50,.2);margin-top:.5rem;">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="agree-check" required>
+                    <label class="form-check-label" for="agree-check" style="font-size:.82rem;color:var(--hijau-tua);font-weight:600;line-height:1.6;">
+                      Saya menyatakan data yang saya isi adalah <strong>benar dan dapat dipertanggungjawabkan</strong>. Saya bersedia mengikuti proses seleksi dan <strong>tidak dipungut biaya apapun</strong>.
+                    </label>
+                  </div>
+                </div>
+
+                <div class="wizard-nav">
+                  <button type="button" class="btn-wizard-prev" onclick="goStep(3)">
+                    <i class="bi bi-arrow-left"></i> Kembali
+                  </button>
+                  <button type="submit" class="btn-wizard-submit" id="btn-submit">
+                    <i class="bi bi-send-fill"></i> Kirim Pendaftaran!
+                  </button>
+                </div>
+              </div>
+
+            </form>
+
+            <!-- ══ SUCCESS SCREEN ══════════════════════════════ -->
+            <div class="wizard-success" id="wizard-success">
+              <div class="success-icon-wrap">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+              <h3 class="fw-900 mb-1">Pendaftaran Berhasil! 🎉</h3>
+              <p style="color:var(--abu);font-size:.9rem;">Nomor pendaftaran kamu:</p>
+              <div class="no-daftar-badge" id="result-nodaftar">—</div>
+              <p style="font-size:.83rem;color:var(--abu);max-width:380px;margin:.8rem auto 1.5rem;line-height:1.8;">
+                Simpan nomor ini! Tim PeTIK akan menghubungi via WhatsApp dalam <strong>3-5 hari kerja</strong> untuk info selanjutnya.
+              </p>
+              <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="/cek-status" class="btn-hijau">
+                  <i class="bi bi-search"></i> Cek Status
+                </a>
+                <a href="/" class="btn btn-outline-secondary rounded-pill px-4">
+                  <i class="bi bi-house me-1"></i> Beranda
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SIDEBAR ═════════════════════════════════════════ -->
+      <div class="col-lg-4">
+        <!-- Progress indicator sidebar -->
+        <div class="admin-card reveal mb-3" id="sidebar-progress-card">
+          <div class="admin-card-header">
+            <h5><i class="bi bi-list-ol me-2 text-success"></i>Proses Pendaftaran</h5>
+          </div>
+          <div class="admin-card-body">
+            {% for num, label, sub in [
+              (1,'Data Pribadi','Nama, TTL, kontak, alamat'),
+              (2,'Data Orang Tua','Nama wali & ekonomi keluarga'),
+              (3,'Program','Pilih program & motivasi'),
+              (4,'Review & Kirim','Periksa & submit'),
+            ] %}
+            <div class="d-flex gap-3 align-items-start py-2" style="border-bottom:1px dashed var(--abu-terang);"
+                 id="sidebar-step-{{ num }}">
+              <div style="width:30px;height:30px;border-radius:50%;background:var(--abu-terang);border:2px solid var(--abu-mid);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;flex-shrink:0;transition:all .3s;"
+                   id="sidebar-num-{{ num }}">{{ num }}</div>
+              <div>
+                <div style="font-size:.83rem;font-weight:700;" id="sidebar-lbl-{{ num }}">{{ label }}</div>
+                <div style="font-size:.72rem;color:var(--abu);">{{ sub }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Syarat -->
+        <div class="admin-card reveal mb-3">
+          <div class="admin-card-header"><h5><i class="bi bi-list-check me-2 text-success"></i>Syarat Pendaftaran</h5></div>
+          <div class="admin-card-body">
+            {% for s in ['Laki-laki, muslim, belum menikah','Usia 17–25 tahun','Min. lulusan SMP/MTs','Keluarga kurang mampu (dhuafa)','Sehat jasmani & rohani','Bersedia boarding pesantren','Motivasi kuat belajar IT'] %}
+            <div class="d-flex gap-2 py-1" style="border-bottom:1px dashed var(--abu-terang);font-size:.82rem;">
+              <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-1" style="font-size:.75rem;"></i>
+              <span>{{ s }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Kontak -->
+        <div class="admin-card reveal">
+          <div class="admin-card-header"><h5><i class="bi bi-question-circle me-2 text-warning"></i>Butuh Bantuan?</h5></div>
+          <div class="admin-card-body">
+            <p style="font-size:.83rem;color:var(--abu);">Tim kami siap membantu proses pendaftaran kamu.</p>
+            <a href="https://wa.me/6281234567890" class="btn-hijau w-100 justify-content-center mb-2" style="font-size:.85rem;">
+              <i class="bi bi-whatsapp"></i> Chat WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+const formData = {};
+
+/* ── NAVIGASI STEP ─────────────────────────────────────── */
+function goStep(target) {
+  if (target > currentStep) {
+    // Validasi step saat ini sebelum lanjut
+    if (!validateStep(currentStep)) return;
+  }
+
+  const oldPanel = document.getElementById('step-' + currentStep);
+  const newPanel = document.getElementById('step-' + target);
+
+  // Animasi slide
+  const dir = target > currentStep ? 'forward' : 'back';
+  oldPanel.classList.add(dir === 'forward' ? 'slide-out-left' : 'slide-out-right');
+
+  setTimeout(() => {
+    oldPanel.classList.remove('active','slide-out-left','slide-out-right');
+    newPanel.style.display = 'block';
+    newPanel.classList.add(dir === 'forward' ? 'slide-in-right' : 'slide-in-left');
+
+    setTimeout(() => {
+      newPanel.classList.remove('slide-in-right','slide-in-left');
+      newPanel.classList.add('active');
+    }, 350);
+  }, 250);
+
+  // Update indicators
+  updateIndicators(currentStep, target);
+  currentStep = target;
+
+  // Build review di step 4
+  if (target === 4) buildReview();
+
+  // Scroll ke atas form
+  document.querySelector('.wizard-steps').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ── UPDATE VISUAL INDICATORS ──────────────────────────── */
+function updateIndicators(from, to) {
+  const progress = (to / totalSteps * 100);
+  document.getElementById('wizard-progress').style.width = progress + '%';
+
+  for (let i = 1; i <= totalSteps; i++) {
+    const item = document.querySelector(`.wizard-step-item[data-step="${i}"]`);
+    const sNum = item.querySelector('.step-num');
+    item.classList.remove('active','done');
+
+    if (i < to) {
+      item.classList.add('done');
+      if (sNum) sNum.style.display = 'none';
+    } else if (i === to) {
+      item.classList.add('active');
+      if (sNum) sNum.style.display = 'block';
+    } else {
+      if (sNum) sNum.style.display = 'block';
+    }
+
+    // Sidebar
+    const sNum2 = document.getElementById('sidebar-num-' + i);
+    const sLbl  = document.getElementById('sidebar-lbl-'  + i);
+    if (!sNum2) continue;
+    if (i < to) {
+      sNum2.style.background = 'linear-gradient(135deg,#43A047,#66BB6A)';
+      sNum2.style.borderColor = 'var(--hijau)';
+      sNum2.style.color = 'white';
+      sNum2.textContent = '✓';
+      if (sLbl) sLbl.style.color = 'var(--hijau-tua)';
+    } else if (i === to) {
+      sNum2.style.background = 'linear-gradient(135deg,var(--hijau),#43A047)';
+      sNum2.style.borderColor = 'var(--hijau)';
+      sNum2.style.color = 'white';
+      sNum2.textContent = i;
+      if (sLbl) sLbl.style.color = 'var(--hijau-tua)';
+    } else {
+      sNum2.style.background = 'var(--abu-terang)';
+      sNum2.style.borderColor = 'var(--abu-mid)';
+      sNum2.style.color = 'var(--abu)';
+      sNum2.textContent = i;
+      if (sLbl) sLbl.style.color = '';
+    }
+  }
+}
+
+/* ── VALIDASI PER STEP ─────────────────────────────────── */
+function validateStep(step) {
+  let ok = true;
+
+  function checkField(id, errId) {
+    const el = document.getElementById(id);
+    const err = document.getElementById(errId);
+    if (!el) return;
+    if (!el.value.trim()) {
+      el.classList.add('is-error');
+      if (err) err.style.display = 'block';
+      if (ok) { el.focus(); el.scrollIntoView({block:'center',behavior:'smooth'}); }
+      ok = false;
+    } else {
+      el.classList.remove('is-error');
+      if (err) err.style.display = 'none';
+    }
+  }
+
+  if (step === 1) {
+    checkField('f-nama',   'err-nama');
+    checkField('f-tlahir', 'err-tlahir');
+    checkField('f-tgl',    'err-tgl');
+    checkField('f-hp',     'err-hp');
+    checkField('f-alamat', 'err-alamat');
+  }
+  if (step === 2) {
+    checkField('f-ortu', 'err-ortu');
+  }
+  if (step === 3) {
+    checkField('f-pend', 'err-pend');
+    // Cek program dipilih
+    const prog = document.querySelector('input[name="program_dipilih"]:checked');
+    const errProg = document.getElementById('err-prog');
+    if (!prog) {
+      if (errProg) errProg.style.display = 'block';
+      ok = false;
+    } else {
+      if (errProg) errProg.style.display = 'none';
+    }
+    // Motivasi min 50 char
+    const motiv = document.getElementById('f-motiv');
+    const errMotiv = document.getElementById('err-motiv');
+    if (motiv && motiv.value.trim().length < 50) {
+      motiv.classList.add('is-error');
+      if (errMotiv) errMotiv.style.display = 'block';
+      if (ok) { motiv.focus(); motiv.scrollIntoView({block:'center',behavior:'smooth'}); }
+      ok = false;
+    } else {
+      if (motiv) motiv.classList.remove('is-error');
+      if (errMotiv) errMotiv.style.display = 'none';
+    }
+  }
+  if (step === 4) {
+    const agree = document.getElementById('agree-check');
+    if (!agree.checked) {
+      agree.closest('.form-check').scrollIntoView({block:'center',behavior:'smooth'});
+      agree.focus();
+      ok = false;
+    }
+  }
+
+  return ok;
+}
+
+/* ── PILIH PROGRAM (visual) ────────────────────────────── */
+function selectProgram(radio) {
+  document.querySelectorAll('.program-card-select').forEach(c => c.classList.remove('selected'));
+  radio.closest('.program-card-select').classList.add('selected');
+}
+
+/* ── COUNTER MOTIVASI ──────────────────────────────────── */
+const motivEl = document.getElementById('f-motiv');
+const motivCount = document.getElementById('motiv-count');
+if (motivEl) {
+  motivEl.addEventListener('input', function() {
+    const n = this.value.trim().length;
+    if (motivCount) {
+      motivCount.textContent = n + ' / 50 min';
+      motivCount.style.color = n >= 50 ? 'var(--hijau)' : 'var(--abu)';
+    }
+  });
+}
+
+/* ── BUILD REVIEW ──────────────────────────────────────── */
+function buildReview() {
+  const g = id => (document.getElementById(id) || {}).value || '—';
+  const gn = name => {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (!el) return '—';
+    if (el.tagName === 'SELECT') return el.options[el.selectedIndex]?.text || '—';
+    return el.value || '—';
+  };
+  const progEl = document.querySelector('input[name="program_dipilih"]:checked');
+  const progName = progEl ? progEl.closest('.program-card-select').querySelector('.prog-name')?.textContent : '—';
+
+  const sections = [
+    {
+      icon: '👤', title: 'Data Pribadi',
+      fields: [
+        ['Nama Lengkap',  g('f-nama')],
+        ['Tempat Lahir',  g('f-tlahir')],
+        ['Tgl Lahir',     gn('tanggal_lahir')],
+        ['Jenis Kelamin', gn('jenis_kelamin')],
+        ['No. HP',        gn('no_hp')],
+        ['Email',         gn('email')],
+        ['Alamat',        gn('alamat')],
+        ['Kota',          gn('kota')],
+      ]
+    },
+    {
+      icon: '🏠', title: 'Data Orang Tua',
+      fields: [
+        ['Nama Ortu/Wali',  g('f-ortu')],
+        ['Pekerjaan',       gn('pekerjaan_orang_tua')],
+        ['Penghasilan',     gn('penghasilan_orang_tua')],
+      ]
+    },
+    {
+      icon: '🎓', title: 'Program & Pendidikan',
+      fields: [
+        ['Program Dipilih', progName],
+        ['Pendidikan',      gn('pendidikan_terakhir')],
+        ['Asal Sekolah',    gn('asal_sekolah')],
+        ['Gelombang',       gn('gelombang')],
+      ]
+    }
+  ];
+
+  let html = '';
+  sections.forEach(sec => {
+    html += `<div class="review-section">
+      <h6><span style="font-size:1rem;">${sec.icon}</span> ${sec.title}</h6>
+      <div class="review-grid">`;
+    sec.fields.forEach(([lbl, val]) => {
+      html += `<div class="review-item"><span class="lbl">${lbl}</span><span class="val">${val}</span></div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  // Motivasi
+  const motivVal = (document.getElementById('f-motiv') || {}).value || '—';
+  html += `<div class="review-section"><h6><span style="font-size:1rem;">💬</span> Motivasi</h6>
+    <p style="font-size:.83rem;color:var(--teks-medium);line-height:1.8;margin:0;">${motivVal}</p>
+  </div>`;
+
+  document.getElementById('review-content').innerHTML = html;
+}
+
+/* ── SUBMIT FORM ───────────────────────────────────────── */
+document.getElementById('wizard-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!validateStep(4)) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengirim...';
+
+  try {
+    const res = await fetch('/pendaftaran', {
+      method: 'POST',
+      body: new FormData(this),
+    });
+    const data = await res.json().catch(() => null);
+
+    if (res.ok && data && data.no_daftar) {
+      showSuccess(data.no_daftar);
+    } else if (res.ok) {
+      // Redirect ke halaman sukses biasa jika tidak JSON
+      showSuccess('—');
+    } else {
+      throw new Error(data?.message || 'Terjadi kesalahan');
+    }
+  } catch (err) {
+    // Fallback: submit biasa
+    this.submit();
+  }
+});
+
+function showSuccess(noDaftar) {
+  // Sembunyikan form
+  document.getElementById('wizard-form').style.display = 'none';
+  document.querySelector('.wizard-steps').style.display = 'none';
+  document.querySelector('.wizard-progress-wrap').style.display = 'none';
+  document.querySelector('.step-counter-badge')?.remove();
+  document.getElementById('sidebar-progress-card').style.display = 'none';
+
+  // Tampilkan success
+  const success = document.getElementById('wizard-success');
+  document.getElementById('result-nodaftar').textContent = noDaftar;
+  success.style.display = 'block';
+
+  // Confetti!
+  launchConfetti();
+}
+
+/* ── CONFETTI 🎉 ─────────────────────────────────────── */
+function launchConfetti() {
+  const colors = ['#F9A825','#2E7D32','#1565C0','#E91E63','#FF6E40','#00E5FF'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = 6 + Math.random() * 8;
+    el.style.cssText = `
+      left: ${Math.random()*100}vw;
+      width: ${size}px; height: ${size * (Math.random()>.5?2.5:1)}px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration: ${1.5 + Math.random()*2}s;
+      animation-delay: ${Math.random()*1.5}s;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+// Clear error on input
+document.querySelectorAll('.form-control, .form-select').forEach(el => {
+  el.addEventListener('input', function() {
+    this.classList.remove('is-error');
+    const name = this.id?.replace('f-','');
+    const errEl = document.getElementById('err-' + name);
+    if (errEl) errEl.style.display = 'none';
+  });
+});
+</script>
+{% endblock %}

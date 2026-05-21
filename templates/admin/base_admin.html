@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %} — PeTIK II Jombang</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+  <style>
+    :root { --gradient-main:linear-gradient(135deg,#1B5E20,#2E7D32,#1565C0); --gradient-gold:linear-gradient(135deg,#F57F17,#F9A825); }
+
+    /* Logo kotak putih agar kontras di sidebar gelap */
+    .sidebar-logo-wrap {
+      width:62px;height:62px;background:white;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto .7rem;box-shadow:0 4px 16px rgba(0,0,0,.3);
+      overflow:hidden;padding:5px;
+    }
+    .sidebar-logo-wrap img { width:100%;height:100%;object-fit:contain; }
+
+    /* Dark mode toggle — rapi bulat */
+    .topbar-dark-btn {
+      background:var(--abu-terang);border:1.5px solid var(--abu-mid);
+      color:var(--teks-medium);border-radius:50%;
+      width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+      cursor:pointer;transition:all .25s;font-size:.9rem;text-decoration:none;
+    }
+    .topbar-dark-btn:hover { background:var(--hijau-terang);border-color:var(--hijau);color:var(--hijau-tua); }
+    [data-theme="dark"] .topbar-dark-btn { background:#1F2937;border-color:#374151;color:#F9A825; }
+
+    /* Dark mode admin panel */
+    [data-theme="dark"] .admin-main,[data-theme="dark"] .admin-content { background:#0D1117; }
+    [data-theme="dark"] .admin-card { background:#1F2937!important; }
+    [data-theme="dark"] .admin-card-header { border-bottom-color:rgba(255,255,255,.06)!important; }
+    [data-theme="dark"] .admin-topbar { background:#111827;border-bottom:1px solid #1F2937; }
+    [data-theme="dark"] .stat-admin-card { background:#1F2937!important;border-color:rgba(255,255,255,.06)!important; }
+    [data-theme="dark"] .stat-admin-card .value { color:#F9FAFB; }
+    [data-theme="dark"] .stat-admin-card .label { color:#9CA3AF; }
+    [data-theme="dark"] .table { color:#D1D5DB; }
+    [data-theme="dark"] .table-admin th { background:#1F2937;color:#D1D5DB; }
+    [data-theme="dark"] .table-admin tbody tr:hover { background:rgba(255,255,255,.03); }
+    [data-theme="dark"] .form-control,[data-theme="dark"] .form-select { background:#1F2937;border-color:#374151;color:#F9FAFB; }
+    [data-theme="dark"] .modal-content { background:#1F2937;border-color:#374151; }
+    [data-theme="dark"] .modal-header,[data-theme="dark"] .modal-footer { border-color:#374151; }
+    [data-theme="dark"] div[style*="background:white"],[data-theme="dark"] div[style*="background: white"] { background:#1F2937!important; }
+    [data-theme="dark"] div[style*="background:var(--bg-light)"] { background:#111827!important; }
+  </style>
+</head>
+<body>
+<div id="sidebar-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1099;display:none;"></div>
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo-wrap">
+      <img src="{{ url_for('static', filename='img/logo-petik.jpeg') }}" alt="Logo PeTIK Jombang"
+        onerror="this.parentElement.style.background='linear-gradient(135deg,#F9A825,#F57F17)';this.parentElement.innerHTML='<span style=font-weight:900;color:#1B5E20;font-size:1rem;>PT</span>'">
+    </div>
+    <h6>PeTIK II Jombang</h6>
+    <small>Panel Administrator</small>
+  </div>
+  <nav style="padding:.8rem 0;overflow-y:auto;max-height:calc(100vh - 155px);">
+
+    <div class="sidebar-section-label">Utama</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+
+    <div class="sidebar-section-label">Manajemen</div>
+    <a href="{{ url_for('admin_pendaftaran') }}" class="nav-link {% if request.endpoint=='admin_pendaftaran' %}active{% endif %}"><i class="bi bi-person-plus"></i> Pendaftaran</a>
+    <a href="{{ url_for('admin_gelombang') }}" class="nav-link {% if 'gelombang' in (request.endpoint or '') %}active{% endif %}" style="padding-left:2.2rem;font-size:.82rem;"><i class="bi bi-calendar2-week-fill"></i> Gelombang & Countdown</a>
+    <a href="{{ url_for('admin_alumni') }}" class="nav-link {% if 'alumni' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-people"></i> Alumni</a>
+    <a href="{{ url_for('admin_berita') }}" class="nav-link {% if 'berita' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-newspaper"></i> Berita</a>
+    <a href="{{ url_for('admin_galeri') }}" class="nav-link {% if 'galeri' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-images"></i> Galeri</a>
+    <a href="{{ url_for('admin_lowongan') }}" class="nav-link {% if 'lowongan' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-briefcase"></i> Lowongan Kerja</a>
+    <a href="{{ url_for('admin_faq') }}" class="nav-link {% if request.endpoint=='admin_faq' %}active{% endif %}"><i class="bi bi-question-circle"></i> FAQ</a>
+
+    <div class="sidebar-section-label">Pengaturan</div>
+    <a href="{{ url_for('admin_struktur') }}"
+           class="sidebar-link {% if request.endpoint and 'struktur' in request.endpoint %}active{% endif %}">
+          <i class="bi bi-diagram-3-fill" style="color:#F9A825;"></i>
+          <span>Struktur Org</span>
+        </a>
+        <a href="{{ url_for('admin_pengaturan') }}"
+       class="nav-link {% if request.endpoint=='admin_pengaturan' %}active{% endif %}"
+       style="{% if request.endpoint=='admin_pengaturan' %}color:#F9A825!important;border-left-color:#F9A825;background:rgba(249,168,37,.1);{% endif %}">
+      <i class="bi bi-play-circle-fill" style="color:#F9A825;"></i>
+      <span style="{% if request.endpoint=='admin_pengaturan' %}color:#F9A825;{% endif %}">Video Hero</span>
+    </a>
+    <a href="{{ url_for('admin_statistik') }}" class="nav-link {% if request.endpoint=='admin_statistik' %}active{% endif %}"><i class="bi bi-bar-chart-line"></i> Statistik</a>
+    <a href="{{ url_for('admin_pesan') }}" class="nav-link {% if request.endpoint=='admin_pesan' %}active{% endif %}"><i class="bi bi-envelope"></i> Pesan Kontak</a>
+    <a href="{{ url_for('admin_ganti_password') }}" class="nav-link {% if request.endpoint=='admin_ganti_password' %}active{% endif %}"><i class="bi bi-key"></i> Ganti Password</a>
+
+    <div class="sidebar-section-label">Lainnya</div>
+    <a href="{{ url_for('beranda') }}" class="nav-link" target="_blank"><i class="bi bi-globe"></i> Lihat Website</a>
+    <a href="{{ url_for('admin_export_pdf') }}" class="nav-link" style="color:rgba(255,150,150,.85)!important;" target="_blank"><i class="bi bi-file-pdf"></i> Export PDF</a>
+    <a href="{{ url_for('admin_logout') }}" class="nav-link" style="color:rgba(255,100,100,.9)!important;"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="admin-main">
+  <div class="admin-topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button id="sidebar-toggle" class="btn btn-sm btn-light d-lg-none border-0 p-1"><i class="bi bi-list fs-4"></i></button>
+      <div>
+        <div style="font-size:.88rem;font-weight:700;color:var(--hijau-tua);">{% block page_title %}Dashboard{% endblock %}</div>
+        <div style="font-size:.7rem;color:var(--abu);">Panel Admin PeTIK II Jombang</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <!-- Dark mode toggle — rapi -->
+      <button class="topbar-dark-btn" id="dark-mode-toggle" title="Toggle Dark Mode">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+      <a href="{{ url_for('admin_pesan') }}" class="topbar-dark-btn" title="Pesan Masuk"><i class="bi bi-bell"></i></a>
+      <div class="d-flex align-items-center gap-2" style="margin-left:.2rem;">
+        <div style="width:36px;height:36px;background:var(--gradient-main);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:.85rem;flex-shrink:0;">{{ session.get('admin_nama','A')[0] }}</div>
+        <div class="d-none d-sm-block">
+          <div style="font-size:.82rem;font-weight:700;line-height:1.2;">{{ session.get('admin_nama','Admin') }}</div>
+          <div style="font-size:.68rem;color:var(--abu);">{{ session.get('admin_role','admin') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div style="padding:1rem 2rem 0;">
+    {% for cat, msg in messages %}
+    <div class="alert alert-{{ 'success' if cat=='success' else 'warning' if cat=='warning' else 'danger' if cat=='danger' else 'info' }} alert-dismissible fade show auto-hide" style="border-radius:12px;font-size:.85rem;">
+      <i class="bi bi-{{ 'check-circle-fill' if cat=='success' else 'exclamation-triangle-fill' if cat=='warning' else 'x-circle-fill' if cat=='danger' else 'info-circle-fill' }} me-2"></i>
+      {{ msg|safe }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+const toggle=document.getElementById('sidebar-toggle'),sidebar=document.querySelector('.admin-sidebar'),overlay=document.getElementById('sidebar-overlay');
+if(toggle){toggle.addEventListener('click',()=>{sidebar.classList.toggle('show');overlay.style.display=sidebar.classList.contains('show')?'block':'none';});}
+if(overlay){overlay.addEventListener('click',()=>{sidebar.classList.remove('show');overlay.style.display='none';});}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

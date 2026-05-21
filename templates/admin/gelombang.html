@@ -1,0 +1,314 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Gelombang Pendaftaran — Admin PeTIK{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+  <div>
+    <h4 class="fw-800 mb-1">Gelombang Pendaftaran</h4>
+    <p style="color:var(--abu);font-size:.85rem;margin:0;">
+      Atur jadwal buka/tutup pendaftaran & countdown di halaman utama
+    </p>
+  </div>
+  <button class="btn-hijau" data-bs-toggle="modal" data-bs-target="#modalTambah">
+    <i class="bi bi-plus-circle-fill"></i> Tambah Gelombang
+  </button>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="alert alert-{{ 'success' if cat=='success' else 'danger' }} alert-dismissible fade show rounded-3 mb-4">
+    <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}-fill me-2"></i>{{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endwith %}
+
+<!-- Info Box -->
+<div style="background:linear-gradient(135deg,rgba(46,125,50,.08),rgba(21,101,192,.06));border:1px solid rgba(46,125,50,.15);border-radius:16px;padding:1rem 1.3rem;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:.8rem;">
+  <i class="bi bi-info-circle-fill" style="color:var(--hijau);font-size:1.2rem;flex-shrink:0;margin-top:.1rem;"></i>
+  <div style="font-size:.82rem;color:var(--teks-medium);line-height:1.7;">
+    <strong>Cara kerja:</strong> Gelombang dengan status <span style="color:#2E7D32;font-weight:800;">AKTIF</span> akan menampilkan countdown timer di hero halaman utama. Nonaktifkan gelombang untuk menyembunyikan countdown. Hanya 1 gelombang aktif yang tampil.
+  </div>
+</div>
+
+<!-- Cards Grid -->
+<div class="row g-4">
+  {% for g in gelombang_list %}
+  {% set is_open = g.is_active %}
+  <div class="col-lg-6">
+    <div class="admin-card" style="border:2px solid {{ 'rgba(46,125,50,.3)' if is_open else 'rgba(0,0,0,.05)' }};border-radius:20px;overflow:hidden;transition:all .3s;">
+
+      <!-- Header Card -->
+      <div style="padding:1.2rem 1.4rem;background:{{ 'linear-gradient(135deg,rgba(46,125,50,.08),rgba(46,125,50,.03))' if is_open else 'var(--bg-light)' }};border-bottom:1px solid var(--abu-terang);display:flex;align-items:center;justify-content:space-between;gap:.8rem;">
+        <div style="display:flex;align-items:center;gap:.8rem;">
+          <div style="width:44px;height:44px;border-radius:14px;background:{{ 'linear-gradient(135deg,#2E7D32,#1B5E20)' if is_open else '#9E9E9E' }};display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;flex-shrink:0;">
+            <i class="bi bi-{{ 'door-open-fill' if is_open else 'door-closed-fill' }}"></i>
+          </div>
+          <div>
+            <div style="font-weight:800;font-size:.95rem;">{{ g.nama }} {{ g.tahun }}</div>
+            <div style="font-size:.7rem;color:var(--abu);">ID #{{ g.id }} · Kuota {{ g.kuota }} orang</div>
+          </div>
+        </div>
+        <span style="padding:.3rem .9rem;border-radius:50px;font-size:.7rem;font-weight:800;letter-spacing:.5px;background:{{ 'rgba(46,125,50,.12);color:#2E7D32;border:1.5px solid rgba(46,125,50,.25)' if is_open else 'rgba(158,158,158,.12);color:#616161;border:1.5px solid rgba(0,0,0,.1)' }};">
+          {{ '🟢 AKTIF' if is_open else '⚫ NONAKTIF' }}
+        </span>
+      </div>
+
+      <!-- Body -->
+      <div style="padding:1.2rem 1.4rem;">
+
+        <!-- Tanggal info -->
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div style="background:var(--bg-light);border-radius:12px;padding:.75rem 1rem;">
+              <div style="font-size:.65rem;color:var(--abu);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;">
+                <i class="bi bi-calendar-check me-1" style="color:var(--hijau);"></i>Tanggal Buka
+              </div>
+              <div style="font-size:.88rem;font-weight:800;color:var(--teks-gelap);">
+                {{ g.tgl_buka.strftime('%d %b %Y') if g.tgl_buka else '—' }}
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:var(--bg-light);border-radius:12px;padding:.75rem 1rem;">
+              <div style="font-size:.65rem;color:var(--abu);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;">
+                <i class="bi bi-calendar-x me-1" style="color:#E65100;"></i>Tanggal Tutup
+              </div>
+              <div style="font-size:.88rem;font-weight:800;color:var(--teks-gelap);">
+                {{ g.tgl_tutup.strftime('%d %b %Y') if g.tgl_tutup else '—' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Countdown preview jika aktif -->
+        {% if is_open and g.tgl_tutup %}
+        <div style="background:linear-gradient(135deg,#071810,#0a1f10);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem;text-align:center;" id="countdown-{{ g.id }}">
+          <div style="font-size:.62rem;color:rgba(255,255,255,.5);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.6rem;">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#F9A825;margin-right:5px;animation:blink 1.5s infinite;"></span>
+            Preview Countdown di Beranda
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:.6rem;" id="cd-preview-{{ g.id }}">
+            <div class="cd-box-prev"><span class="cd-val-prev" id="cpd-{{ g.id }}">--</span><span class="cd-lbl-prev">HARI</span></div>
+            <span style="color:#F9A825;font-weight:900;font-size:1.2rem;">:</span>
+            <div class="cd-box-prev"><span class="cd-val-prev" id="cph-{{ g.id }}">--</span><span class="cd-lbl-prev">JAM</span></div>
+            <span style="color:#F9A825;font-weight:900;font-size:1.2rem;">:</span>
+            <div class="cd-box-prev"><span class="cd-val-prev" id="cpm-{{ g.id }}">--</span><span class="cd-lbl-prev">MENIT</span></div>
+            <span style="color:#F9A825;font-weight:900;font-size:1.2rem;">:</span>
+            <div class="cd-box-prev"><span class="cd-val-prev" id="cps-{{ g.id }}">--</span><span class="cd-lbl-prev">DETIK</span></div>
+          </div>
+        </div>
+        <script>
+        (function() {
+          const deadline = new Date('{{ g.tgl_tutup.strftime("%Y-%m-%d") }}T23:59:59');
+          const gid = {{ g.id }};
+          function tick() {
+            const diff = deadline - new Date();
+            if (diff <= 0) {
+              document.getElementById('cpd-'+gid).textContent = '00';
+              document.getElementById('cph-'+gid).textContent = '00';
+              document.getElementById('cpm-'+gid).textContent = '00';
+              document.getElementById('cps-'+gid).textContent = '00';
+              return;
+            }
+            const d = Math.floor(diff/86400000);
+            const h = Math.floor((diff%86400000)/3600000);
+            const m = Math.floor((diff%3600000)/60000);
+            const s = Math.floor((diff%60000)/1000);
+            document.getElementById('cpd-'+gid).textContent = String(d).padStart(2,'0');
+            document.getElementById('cph-'+gid).textContent = String(h).padStart(2,'0');
+            document.getElementById('cpm-'+gid).textContent = String(m).padStart(2,'0');
+            document.getElementById('cps-'+gid).textContent = String(s).padStart(2,'0');
+          }
+          tick(); setInterval(tick, 1000);
+        })();
+        </script>
+        {% endif %}
+
+        {% if g.keterangan %}
+        <div style="font-size:.78rem;color:var(--abu);background:var(--bg-light);border-radius:10px;padding:.6rem .9rem;margin-bottom:1rem;line-height:1.6;">
+          <i class="bi bi-chat-left-text me-1"></i>{{ g.keterangan }}
+        </div>
+        {% endif %}
+
+        <!-- Aksi -->
+        <div class="d-flex gap-2 flex-wrap">
+
+          <!-- Toggle Buka/Tutup -->
+          <form method="POST" action="{{ url_for('admin_toggle_gelombang', gid=g.id) }}" class="flex-fill">
+            <button type="submit" class="w-100 fw-800"
+              style="padding:.6rem 1rem;border-radius:12px;border:2px solid {{ 'rgba(198,40,40,.3)' if is_open else 'rgba(46,125,50,.3)' }};background:{{ 'rgba(198,40,40,.06)' if is_open else 'rgba(46,125,50,.06)' }};color:{{ '#C62828' if is_open else '#2E7D32' }};font-size:.8rem;cursor:pointer;transition:all .2s;">
+              <i class="bi bi-{{ 'x-circle-fill' if is_open else 'check-circle-fill' }} me-1"></i>
+              {{ 'Tutup Pendaftaran' if is_open else 'Buka Pendaftaran' }}
+            </button>
+          </form>
+
+          <!-- Edit -->
+          <button class="btn btn-sm"
+            style="padding:.6rem 1rem;border-radius:12px;background:rgba(21,101,192,.08);color:#1565C0;border:1.5px solid rgba(21,101,192,.2);font-weight:700;font-size:.8rem;"
+            data-bs-toggle="modal" data-bs-target="#modalEdit{{ g.id }}">
+            <i class="bi bi-pencil-fill me-1"></i>Edit
+          </button>
+
+          <!-- Hapus -->
+          <form method="POST" action="{{ url_for('admin_hapus_gelombang', gid=g.id) }}"
+                onsubmit="return confirm('Hapus gelombang {{ g.nama }} {{ g.tahun }}?')">
+            <button type="submit" class="btn btn-sm"
+              style="padding:.6rem .9rem;border-radius:12px;background:rgba(239,68,68,.08);color:#DC2626;border:1.5px solid rgba(239,68,68,.15);font-weight:700;font-size:.8rem;">
+              <i class="bi bi-trash-fill"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit per Gelombang -->
+  <div class="modal fade" id="modalEdit{{ g.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius:20px;border:none;overflow:hidden;">
+        <div class="modal-header" style="background:linear-gradient(135deg,var(--hijau),var(--biru));color:white;padding:1.2rem 1.5rem;">
+          <h5 class="modal-title fw-800"><i class="bi bi-pencil-fill me-2"></i>Edit {{ g.nama }} {{ g.tahun }}</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form method="POST" action="{{ url_for('admin_edit_gelombang', gid=g.id) }}">
+          <div class="modal-body p-4">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-700" style="font-size:.82rem;">Nama Gelombang</label>
+                <input type="text" name="nama" class="form-control" value="{{ g.nama }}" required placeholder="cth: Gelombang 1">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-700" style="font-size:.82rem;">Tahun</label>
+                <input type="number" name="tahun" class="form-control" value="{{ g.tahun }}" min="2020" max="2040">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-700" style="font-size:.82rem;">Kuota</label>
+                <input type="number" name="kuota" class="form-control" value="{{ g.kuota }}" min="1">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-700" style="font-size:.82rem;"><i class="bi bi-calendar-check me-1 text-success"></i>Tanggal Buka</label>
+                <input type="date" name="tgl_buka" class="form-control" value="{{ g.tgl_buka.strftime('%Y-%m-%d') if g.tgl_buka else '' }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-700" style="font-size:.82rem;"><i class="bi bi-calendar-x me-1" style="color:#E65100;"></i>Tanggal Tutup</label>
+                <input type="date" name="tgl_tutup" class="form-control" value="{{ g.tgl_tutup.strftime('%Y-%m-%d') if g.tgl_tutup else '' }}">
+                <div style="font-size:.68rem;color:var(--abu);margin-top:.3rem;"><i class="bi bi-info-circle me-1"></i>Tanggal ini dipakai sebagai target countdown</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-700" style="font-size:.82rem;">Keterangan</label>
+                <textarea name="keterangan" class="form-control" rows="2" placeholder="Info singkat tentang gelombang ini...">{{ g.keterangan or '' }}</textarea>
+              </div>
+              <div class="col-12">
+                <div class="p-3 rounded-3" style="background:rgba(249,168,37,.07);border:1px solid rgba(249,168,37,.2);">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="activeEdit{{ g.id }}" {{ 'checked' if g.is_active }}>
+                    <label class="form-check-label fw-700" for="activeEdit{{ g.id }}" style="font-size:.85rem;">
+                      <i class="bi bi-broadcast me-1" style="color:#F9A825;"></i>Aktifkan Pendaftaran (tampilkan countdown di beranda)
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top:1px solid var(--abu-terang);">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn-hijau px-5"><i class="bi bi-check2-circle me-1"></i>Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="col-12 text-center py-5">
+    <i class="bi bi-calendar-x" style="font-size:4rem;color:var(--abu);opacity:.3;display:block;margin-bottom:1rem;"></i>
+    <p style="color:var(--abu);">Belum ada gelombang pendaftaran. Klik <strong>"Tambah Gelombang"</strong> untuk memulai.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Modal Tambah Gelombang -->
+<div class="modal fade" id="modalTambah" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:20px;border:none;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--hijau),var(--biru));color:white;padding:1.2rem 1.5rem;">
+        <h5 class="modal-title fw-800"><i class="bi bi-plus-circle-fill me-2"></i>Tambah Gelombang Baru</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_tambah_gelombang') }}">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Nama Gelombang *</label>
+              <input type="text" name="nama" class="form-control" required placeholder="cth: Gelombang 2">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-700" style="font-size:.82rem;">Tahun</label>
+              <input type="number" name="tahun" class="form-control" value="2025" min="2020" max="2040">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-700" style="font-size:.82rem;">Kuota</label>
+              <input type="number" name="kuota" class="form-control" value="30" min="1">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;"><i class="bi bi-calendar-check me-1 text-success"></i>Tanggal Buka</label>
+              <input type="date" name="tgl_buka" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;"><i class="bi bi-calendar-x me-1" style="color:#E65100;"></i>Tanggal Tutup</label>
+              <input type="date" name="tgl_tutup" class="form-control">
+              <div style="font-size:.68rem;color:var(--abu);margin-top:.3rem;"><i class="bi bi-info-circle me-1"></i>Target countdown di halaman beranda</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-700" style="font-size:.82rem;">Keterangan</label>
+              <textarea name="keterangan" class="form-control" rows="2" placeholder="Info singkat tentang gelombang ini..."></textarea>
+            </div>
+            <div class="col-12">
+              <div class="p-3 rounded-3" style="background:rgba(249,168,37,.07);border:1px solid rgba(249,168,37,.2);">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" name="is_active" id="activeTambah" checked>
+                  <label class="form-check-label fw-700" for="activeTambah" style="font-size:.85rem;">
+                    <i class="bi bi-broadcast me-1" style="color:#F9A825;"></i>Langsung aktifkan (tampilkan countdown di beranda)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--abu-terang);">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn-hijau px-5"><i class="bi bi-plus-circle-fill me-1"></i>Tambah Gelombang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.cd-box-prev {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(249,168,37,.2);
+  border-radius: 10px;
+  padding: .4rem .7rem;
+  text-align: center;
+  min-width: 52px;
+}
+.cd-val-prev {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #F9A825;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1;
+}
+.cd-lbl-prev {
+  display: block;
+  font-size: .5rem;
+  color: rgba(255,255,255,.45);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: .2rem;
+}
+</style>
+{% endblock %}

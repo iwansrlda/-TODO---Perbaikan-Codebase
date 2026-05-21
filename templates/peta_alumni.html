@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+{% block title %}Peta Sebaran Alumni - PeTIK II Jombang{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+
+<style>
+#alumni-map { height: 520px; width: 100%; border-radius: 0 0 20px 20px; z-index: 1; }
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important; padding: 0 !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,.2) !important; border: none !important;
+}
+.leaflet-popup-content { margin: 0 !important; width: auto !important; min-width: 200px; }
+.leaflet-popup-tip { background: white !important; }
+
+.map-popup { padding: 1rem; font-family: 'Plus Jakarta Sans', sans-serif; }
+.map-popup-city { font-size: .95rem; font-weight: 800; color: #1B5E20; margin-bottom: .5rem; }
+.map-popup-count { font-size: 1.6rem; font-weight: 900; color: #2E7D32; line-height: 1; }
+.map-popup-label { font-size: .7rem; color: #6B7280; margin-bottom: .6rem; }
+.map-popup-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid #f0f0f0; padding-top: .5rem; }
+.map-popup-list li { font-size: .72rem; padding: .2rem 0; color: #374151; display: flex; gap: .4rem; align-items: flex-start; }
+.map-popup-list li i { color: #2E7D32; margin-top: 2px; flex-shrink: 0; }
+
+.stat-map-card {
+  background: white; border-radius: 16px; padding: 1.1rem 1.4rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  display: flex; align-items: center; gap: 12px;
+  border-top: 4px solid var(--clr);
+  transition: transform .2s;
+}
+.stat-map-card:hover { transform: translateY(-3px); }
+[data-theme="dark"] .stat-map-card { background: #1F2937; }
+[data-theme="dark"] #alumni-map { filter: brightness(.85); }
+
+.map-filter-btn {
+  padding: .35rem .9rem; border-radius: 20px;
+  border: 1.5px solid rgba(46,125,50,.3);
+  background: transparent; font-size: .75rem; font-weight: 700;
+  color: var(--teks-gelap); cursor: pointer;
+  transition: all .2s;
+}
+.map-filter-btn.active, .map-filter-btn:hover {
+  background: var(--hijau); color: white; border-color: var(--hijau);
+}
+
+.map-sidebar-card { background: white; border-radius: 16px; padding: 1.2rem; box-shadow: 0 4px 20px rgba(0,0,0,.07); }
+[data-theme="dark"] .map-sidebar-card { background: #1F2937; }
+
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+.top-kota-item {
+  padding:.6rem .7rem; border-radius:12px;
+  cursor:pointer; transition: all .18s ease;
+  border: 1px solid rgba(0,0,0,.04);
+}
+.top-kota-item:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(0,0,0,.08); }
+[data-theme="dark"] .top-kota-item { border-color: rgba(255,255,255,.06); }
+
+.top-kota-bar { height: 6px; border-radius: 3px; margin-top: .4rem; transition: width .8s ease; }
+
+.map-search {
+  padding:.42rem .95rem;
+  border-radius:999px;
+  border:1px solid rgba(0,0,0,.12);
+  font-size:.75rem;
+  outline:none;
+  min-width:220px;
+  background: white;
+}
+[data-theme="dark"] .map-search {
+  background:#111827;
+  border-color: rgba(255,255,255,.12);
+  color:#E5E7EB;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Peta Sebaran Alumni</h1>
+    <div style="color:var(--abu);font-size:.9rem;max-width:860px;margin-top:.35rem;">
+      Sebaran alumni PeTIK II Jombang di berbagai kota di Indonesia. Klik marker untuk melihat ringkasan per kota.
+      <span style="opacity:.85;">Data ditampilkan agregat per kota untuk menjaga privasi.</span>
+    </div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('alumni') }}">Alumni</a></li>
+      <li class="breadcrumb-item active">Peta Sebaran</li>
+    </ol></nav>
+  </div>
+</div>
+
+<section class="section-py">
+<div class="container-fluid px-lg-5">
+
+  <!-- STAT CARDS -->
+  <div class="row g-3 mb-4">
+    {% for val,label,icon,clr in [
+      (stat.total|string + '+' if stat.total else '320+', 'Total Alumni','bi-people-fill','#2E7D32'),
+      (stat.provinsi|string if stat.provinsi else '27','Provinsi','bi-geo-alt-fill','#1565C0'),
+      ((stat.bekerja|string + ' orang') if stat.bekerja else '89%','Bekerja di IT','bi-briefcase-fill','#F57F17'),
+      (stat.wirausaha|string + ' orang' if stat.wirausaha else '30+','Wirausaha','bi-shop','#7B1FA2'),
+    ] %}
+    <div class="col-6 col-md-3">
+      <div class="stat-map-card" style="--clr:{{ clr }};">
+        <i class="bi {{ icon }}" style="font-size:2rem;color:{{ clr }};"></i>
+        <div>
+          <div style="font-size:1.7rem;font-weight:900;line-height:1;color:var(--teks-gelap);">{{ val }}</div>
+          <div style="font-size:.76rem;color:var(--abu);">{{ label }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+
+    <!-- MAP COLUMN -->
+    <div class="col-lg-8">
+      <div style="background:white;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.1);overflow:hidden;">
+
+        <!-- Map toolbar -->
+        <div style="padding:1rem 1.3rem;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;">
+          <h5 class="fw-800 mb-0" style="color:var(--hijau-tua);font-size:.95rem;">
+            <i class="bi bi-map-fill me-2 text-success"></i>Sebaran Alumni PeTIK II Jombang
+          </h5>
+
+          <div class="d-flex gap-2 flex-wrap align-items-center">
+            <input id="map-search" class="map-search" type="text" placeholder="Cari kota / provinsi...">
+            <button class="map-filter-btn active" onclick="filterMap('semua', this)">Semua</button>
+            <button class="map-filter-btn" onclick="filterMap('bekerja', this)">Bekerja</button>
+            <button class="map-filter-btn" onclick="filterMap('wirausaha', this)">Wirausaha</button>
+          </div>
+        </div>
+
+        <!-- Leaflet Map -->
+        <div id="alumni-map"></div>
+
+        <!-- Legend -->
+        <div style="padding:.8rem 1.3rem;display:flex;gap:1.2rem;flex-wrap:wrap;border-top:1px solid #f0f0f0;font-size:.72rem;">
+          <div style="display:flex;align-items:center;gap:.4rem;"><span class="legend-dot" style="background:#2E7D32;"></span> Konsentrasi Tinggi (>30)</div>
+          <div style="display:flex;align-items:center;gap:.4rem;"><span class="legend-dot" style="background:#1565C0;"></span> Konsentrasi Sedang (11–30)</div>
+          <div style="display:flex;align-items:center;gap:.4rem;"><span class="legend-dot" style="background:#F57F17;"></span> Konsentrasi Rendah (≤10)</div>
+          <div style="display:flex;align-items:center;gap:.4rem;"><span class="legend-dot" style="background:#F9A825;border:2px solid #1B5E20;"></span> PeTIK II Jombang</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-4 d-flex flex-column gap-3">
+
+      <!-- Info panel -->
+      <div class="map-sidebar-card">
+        <h6 class="fw-800 mb-2" style="color:var(--hijau-tua);font-size:.85rem;">
+          <i class="bi bi-cursor-fill me-2 text-success"></i>Klik Marker untuk Detail
+        </h6>
+        <div id="map-info-panel" style="font-size:.82rem;color:var(--abu);line-height:1.7;">
+          Klik marker <strong style="color:var(--teks-gelap);">lingkaran berwarna</strong> di peta untuk melihat ringkasan alumni pada kota tersebut.
+        </div>
+      </div>
+
+      <!-- Top kota -->
+      <div class="map-sidebar-card flex-fill">
+        <h6 class="fw-800 mb-3" style="color:var(--hijau-tua);font-size:.85rem;">
+          <i class="bi bi-bar-chart-fill me-2" style="color:var(--biru);"></i>Top Kota Sebaran Alumni
+        </h6>
+        <div id="top-kota-list">
+          <div style="color:var(--abu);font-size:.82rem;">Memuat data...</div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- end row -->
+
+</div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script>
+/* ── LEAFLET MAP INIT ──────────────────────────────────────── */
+const map = L.map('alumni-map', {
+  center: [-2.5, 118.0],
+  zoom: 5,
+  zoomControl: true,
+  scrollWheelZoom: true
+});
+
+// Tile layer — light clean
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  subdomains: 'abcd',
+  maxZoom: 20,
+  attribution: '© OpenStreetMap © CARTO'
+}).addTo(map);
+L.control.attribution({ prefix: false }).addTo(map);
+
+setTimeout(() => {
+  map.invalidateSize(true);
+}, 600);
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    map.invalidateSize(true);
+  }, 300);
+});
+
+// Fix ukuran container (hindari map blank)
+map.whenReady(() => setTimeout(() => map.invalidateSize(), 300));
+
+// Marker PeTIK II Jombang (pusat)
+const petikIcon = L.divIcon({
+  html: `<div style="width:32px;height:32px;background:#F9A825;border:3px solid #1B5E20;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:900;color:#1B5E20;box-shadow:0 0 0 4px rgba(249,168,37,.3);">PeTIK</div>`,
+  iconSize: [32,32],
+  iconAnchor: [16,16],
+  className: ''
+});
+L.marker([-7.5191, 112.2235], {icon: petikIcon})
+  .addTo(map)
+  .bindTooltip('<strong>PeTIK II Jombang</strong><br>Pusat Sebaran Alumni', {direction:'top'});
+
+/* ── DATA & CLUSTER ────────────────────────────────────────── */
+let markerCluster = L.markerClusterGroup({
+  chunkedLoading: true,
+  maxClusterRadius: 60
+});
+let allMarkers = [];
+let currentFilter = 'semua';
+let cityIndex = new Map(); // key -> marker
+
+function cityKey(kota, provinsi){
+  return `${(kota||'').toLowerCase().trim()}__${(provinsi||'').toLowerCase().trim()}`;
+}
+
+function setInfoPanel(d, clr){
+  const panel = document.getElementById('map-info-panel');
+  panel.innerHTML = `
+    <div style="margin-bottom:.6rem;">
+      <div style="font-weight:900;font-size:1rem;color:var(--teks-gelap);">${d.kota || '-'}</div>
+      <div style="font-size:.75rem;color:var(--abu);">${d.provinsi || ''}</div>
+    </div>
+    <div style="font-size:2rem;font-weight:900;color:${clr};line-height:1;">${d.total ?? 0}</div>
+    <div style="font-size:.72rem;color:var(--abu);margin-bottom:.8rem;">total alumni (agregat kota)</div>
+    ${(d.alumni && d.alumni.length) ? d.alumni.slice(0,5).map(a =>
+      `<div style="padding:.45rem .65rem;background:var(--abu-terang);border-radius:10px;margin-bottom:.35rem;font-size:.74rem;">
+        <strong>${a.nama || '-'}</strong><br>
+        <span style="color:var(--abu);">${a.jabatan||''} ${a.perusahaan ? '— '+a.perusahaan : ''}</span>
+      </div>`
+    ).join('') : `<div style="color:var(--abu);font-size:.78rem;">Belum ada contoh profil alumni ditampilkan untuk kota ini.</div>`}
+  `;
+}
+
+function markerColorByTotal(total){
+  if (total > 30) return '#2E7D32';
+  if (total > 10) return '#1565C0';
+  return '#F57F17';
+}
+
+function buildPopup(d){
+  const popupContent = `
+    <div class="map-popup">
+      <div class="map-popup-city"><i class="bi bi-geo-alt-fill me-1"></i>${d.kota || '-'}${d.provinsi ? ', '+d.provinsi : ''}</div>
+      <div class="map-popup-count">${d.total ?? 0}</div>
+      <div class="map-popup-label">alumni di kota ini (agregat)</div>
+      ${(d.alumni && d.alumni.length) ? `
+      <ul class="map-popup-list">
+        ${d.alumni.slice(0,4).map(a => `
+          <li><i class="bi bi-person-fill"></i>
+            <div><strong>${a.nama || '-'}</strong><br>
+            <span style="color:#6B7280;">${a.jabatan || ''} ${a.perusahaan ? '@ '+a.perusahaan : ''}</span></div>
+          </li>`).join('')}
+        ${d.alumni.length > 4 ? `<li style="color:#6B7280;padding-top:.3rem;">+${d.alumni.length-4} alumni lainnya...</li>` : ''}
+      </ul>` : ''}
+    </div>`;
+  return popupContent;
+}
+
+function addMarkers(data){
+  // reset
+  markerCluster.clearLayers();
+  allMarkers = [];
+  cityIndex.clear();
+
+  data.forEach(d => {
+    const clr = markerColorByTotal(d.total || 0);
+    const r   = Math.max(18, Math.min(36, 14 + (d.total || 0) * .15));
+
+    const icon = L.divIcon({
+      html: `<div style="width:${r*2}px;height:${r*2}px;background:${clr};border:3px solid white;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;transition:transform .2s;">
+        <div style="font-size:${r*.55}px;font-weight:900;line-height:1;">${d.total ?? 0}</div>
+        <div style="font-size:${r*.3}px;opacity:.85;">alumni</div>
+      </div>`,
+      iconSize: [r*2, r*2],
+      iconAnchor: [r, r],
+      className: ''
+    });
+
+const marker = L.marker([d.lat, d.lng], {icon});
+marker.bindPopup(buildPopup(d), {maxWidth: 260, minWidth: 200});
+
+marker.bindTooltip(
+  `<strong>${d.kota || '-'}</strong>${d.provinsi ? `<br><span style="font-size:11px;opacity:.85">${d.provinsi}</span>` : ''}`,
+  { direction: 'top', sticky: true, opacity: 0.95 }
+);
+
+    marker._data = d;
+    marker._clr  = clr;
+
+    marker.on('click', () => setInfoPanel(d, clr));
+
+    markerCluster.addLayer(marker);
+    allMarkers.push(marker);
+    cityIndex.set(cityKey(d.kota, d.provinsi), marker);
+  });
+
+  map.addLayer(markerCluster);
+}
+
+function renderTopKota(data){
+  const sorted = [...data].sort((a,b) => (b.total||0) - (a.total||0)).slice(0,8);
+  const maxVal = sorted[0]?.total || 1;
+  const topList = document.getElementById('top-kota-list');
+
+  if (!sorted.length){
+    topList.innerHTML = `<div style="color:var(--abu);font-size:.82rem;">Belum ada data kota.</div>`;
+    return;
+  }
+
+  topList.innerHTML = sorted.map(d => {
+    const pct = Math.round((d.total||0) / maxVal * 100);
+    const clr = markerColorByTotal(d.total||0);
+    const labelKota = `${d.kota || '-'}${d.provinsi ? ', ' + d.provinsi.replace('Jawa','Jatim').replace('DKI ','') : ''}`;
+    const key = cityKey(d.kota, d.provinsi);
+
+    return `
+      <div class="top-kota-item" data-citykey="${key}">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem;">
+          <span style="font-weight:800;">${labelKota}</span>
+          <span style="color:${clr};font-weight:900;">${d.total ?? 0} alumni</span>
+        </div>
+        <div style="background:#f0f0f0;border-radius:4px;overflow:hidden;height:6px;">
+          <div class="top-kota-bar" style="width:${pct}%;background:${clr};height:6px;border-radius:4px;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // klik top kota -> zoom + popup + panel
+  topList.querySelectorAll('.top-kota-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const key = el.getAttribute('data-citykey');
+      const marker = cityIndex.get(key);
+      if (!marker) return;
+
+      const d = marker._data;
+      const targetZoom = Math.max(map.getZoom(), 7);
+
+      map.flyTo([d.lat, d.lng], targetZoom, { duration: 0.9 });
+      setTimeout(() => {
+        marker.openPopup();
+        setInfoPanel(d, marker._clr);
+      }, 600);
+    });
+  });
+}
+
+/* ── LOAD DATA ──────────────────────────────────────────────── */
+fetch('/api/alumni_map')
+  .then(r => r.json())
+  .then(data => {
+    if (!data || !data.length) {
+      // fallback dummy
+      data = [
+        {kota:'Surabaya',provinsi:'Jawa Timur',lat:-7.2575,lng:112.7521,total:72,alumni:[{nama:'Ahmad F.',perusahaan:'PT Telkom',jabatan:'Network Engineer',status:'bekerja',angkatan:'Angkatan 5',program:'Jaringan'}]},
+        {kota:'Malang',provinsi:'Jawa Timur',lat:-7.9797,lng:112.6304,total:45,alumni:[{nama:'Bagas S.',perusahaan:'Freelancer',jabatan:'Web Developer',status:'wirausaha',angkatan:'Angkatan 6',program:'Web Dev'}]},
+        {kota:'Jakarta',provinsi:'DKI Jakarta',lat:-6.2088,lng:106.8456,total:38,alumni:[{nama:'Rizky M.',perusahaan:'PT Indosat',jabatan:'SysAdmin',status:'bekerja',angkatan:'Angkatan 7',program:'SysAdmin'}]},
+        {kota:'Bandung',provinsi:'Jawa Barat',lat:-6.9175,lng:107.6191,total:22,alumni:[]},
+        {kota:'Balikpapan',provinsi:'Kalimantan Timur',lat:-1.2654,lng:116.8312,total:8,alumni:[]},
+        {kota:'Makassar',provinsi:'Sulawesi Selatan',lat:-5.1477,lng:119.4327,total:5,alumni:[]},
+        {kota:'Denpasar',provinsi:'Bali',lat:-8.6705,lng:115.2126,total:12,alumni:[]},
+        {kota:'Medan',provinsi:'Sumatera Utara',lat:3.5952,lng:98.6722,total:18,alumni:[]},
+      ];
+    }
+
+    addMarkers(data);
+    renderTopKota(data);
+
+    // default panel: kota top 1
+    const first = [...data].sort((a,b)=>(b.total||0)-(a.total||0))[0];
+    if(first){
+      const mk = cityIndex.get(cityKey(first.kota, first.provinsi));
+      if(mk) setInfoPanel(first, mk._clr);
+    }
+  })
+  .catch(() => console.log('Map data fallback'));
+
+/* ── FILTER ────────────────────────────────────────────────── */
+window.filterMap = function(filter, btn) {
+  currentFilter = filter;
+
+  document.querySelectorAll('.map-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  markerCluster.clearLayers();
+
+  allMarkers.forEach(marker => {
+    const d = marker._data || {};
+
+    if (filter === 'semua') {
+      markerCluster.addLayer(marker);
+      return;
+    }
+
+    const match = (d.alumni || []).some(a => (a.status || '').toLowerCase() === filter);
+    if (match) markerCluster.addLayer(marker);
+  });
+};
+
+/* ── SEARCH ────────────────────────────────────────────────── */
+document.getElementById('map-search').addEventListener('input', function(){
+  const kw = this.value.trim().toLowerCase();
+
+  markerCluster.clearLayers();
+
+  allMarkers.forEach(marker => {
+    const d = marker._data || {};
+    const kota = (d.kota || '').toLowerCase();
+    const prov = (d.provinsi || '').toLowerCase();
+
+    const okSearch = !kw || kota.includes(kw) || prov.includes(kw);
+    if(!okSearch) return;
+
+    if (currentFilter === 'semua') {
+      markerCluster.addLayer(marker);
+    } else {
+      const match = (d.alumni || []).some(a => (a.status || '').toLowerCase() === currentFilter);
+      if (match) markerCluster.addLayer(marker);
+    }
+  });
+});
+</script>
+{% endblock %}

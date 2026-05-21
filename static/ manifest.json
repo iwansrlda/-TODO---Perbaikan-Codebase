@@ -1,0 +1,19 @@
+{
+  "name": "PeTIK II Jombang",
+  "short_name": "PeTIK",
+  "description": "Pesantren Teknologi Informasi & Komunikasi — Beasiswa Penuh YBM PLN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a1628",
+  "theme_color": "#2E7D32",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/static/img/logo-petik-bulat.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/img/logo-petik-bulat.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "screenshots": [
+    { "src": "/static/img/logo-petik-bulat.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide" }
+  ],
+  "categories": ["education"],
+  "lang": "id"
+}

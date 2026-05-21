@@ -1,0 +1,353 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Pengaturan Website — Admin PeTIK II{% endblock %}
+{% block content %}
+<div class="admin-content">
+
+  <!-- Page header -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-800 mb-1" style="font-family:'Plus Jakarta Sans',sans-serif;">
+        <i class="bi bi-gear-fill me-2 text-success"></i>Pengaturan Website
+      </h4>
+      <p style="font-size:.82rem;color:var(--abu);margin:0;">Kelola video hero, tampilan, dan konfigurasi umum website.</p>
+    </div>
+    <a href="{{ url_for('beranda') }}" target="_blank" class="btn btn-outline-success rounded-pill btn-sm">
+      <i class="bi bi-eye me-1"></i> Preview Website
+    </a>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" id="form-pengaturan">
+
+    <div class="row g-4">
+
+      <!-- ═══ VIDEO HERO ══════════════════════════════════════ -->
+      <div class="col-lg-8">
+        <div class="admin-card mb-4">
+          <div class="admin-card-header">
+            <h5><i class="bi bi-play-circle-fill me-2 text-success"></i>Video Hero Beranda</h5>
+            <span style="font-size:.72rem;background:var(--hijau-terang);color:var(--hijau-tua);padding:3px 10px;border-radius:15px;font-weight:700;">Tampil di Halaman Utama</span>
+          </div>
+          <div class="admin-card-body">
+
+            <!-- Tipe video -->
+            <div class="mb-4">
+              <label class="form-label">Tipe Sumber Video</label>
+              <div class="d-flex gap-3 flex-wrap">
+                {% for val, icon, label, desc in [
+                  ('youtube','bi-youtube','YouTube','Embed dari link YouTube'),
+                  ('upload','bi-cloud-upload','Upload File','Upload file MP4 dari komputer'),
+                  ('none','bi-x-circle','Nonaktifkan','Tampilkan hero default (tanpa video)'),
+                ] %}
+                <label style="flex:1;min-width:150px;cursor:pointer;">
+                  <input type="radio" name="hero_video_type" value="{{ val }}"
+                    {% if settings.get('hero_video_type','youtube')==val %}checked{% endif %}
+                    onchange="handleTypeChange('{{ val }}')" style="display:none;" class="radio-type">
+                  <div class="type-card {% if settings.get('hero_video_type','youtube')==val %}active{% endif %}"
+                    style="border:2px solid {% if settings.get('hero_video_type','youtube')==val %}var(--hijau){% else %}var(--abu-mid){% endif %};
+                    border-radius:14px;padding:1rem;text-align:center;transition:all .25s;background:{% if settings.get('hero_video_type','youtube')==val %}var(--hijau-terang){% else %}var(--bg-light){% endif %};">
+                    <i class="bi {{ icon }}" style="font-size:1.8rem;color:{% if settings.get('hero_video_type','youtube')==val %}var(--hijau){% else %}var(--abu){% endif %};display:block;margin-bottom:.4rem;"></i>
+                    <div style="font-weight:800;font-size:.85rem;">{{ label }}</div>
+                    <div style="font-size:.7rem;color:var(--abu);">{{ desc }}</div>
+                  </div>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- YouTube URL -->
+            <div id="section-youtube" style="display:{% if settings.get('hero_video_type','youtube')=='youtube' %}block{% else %}none{% endif %};">
+              <div class="mb-3">
+                <label class="form-label">
+                  <i class="bi bi-link-45deg me-1 text-danger"></i>URL Video YouTube
+                </label>
+                <input type="text" name="hero_video_url" class="form-control"
+                  placeholder="https://www.youtube.com/watch?v=XXXXXXXXXX"
+                  value="{{ settings.get('hero_video_url','') if settings.get('hero_video_type','youtube')=='youtube' else '' }}"
+                  id="input-youtube-url">
+                <div style="font-size:.73rem;color:var(--abu);margin-top:.4rem;">
+                  Format yang diterima:
+                  <code>https://youtube.com/watch?v=ID</code> atau
+                  <code>https://youtu.be/ID</code>
+                </div>
+              </div>
+
+              <!-- Preview YouTube — pakai yt_preview_id dari Python -->
+              <div id="yt-preview" style="display:{% if yt_preview_id %}block{% else %}none{% endif %};">
+                <label class="form-label">Preview</label>
+
+                <!-- Warning embed disabled -->
+                <div id="embed-warning" style="display:none;background:#FFF8E1;border:1px solid #FFE082;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:.7rem;">
+                  <div style="font-size:.82rem;font-weight:700;color:#F57F17;margin-bottom:.3rem;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Video Tidak Bisa Di-embed
+                  </div>
+                  <div style="font-size:.78rem;color:#795548;line-height:1.7;">
+                    Video ini diblokir oleh pemiliknya untuk embedding di website lain.<br>
+                    <strong>Solusi:</strong>
+                    <ul style="margin:.3rem 0 0 1rem;padding:0;">
+                      <li>Gunakan video YouTube <strong>milik sendiri</strong></li>
+                      <li>Saat upload di YouTube Studio → <strong>Settings → Embedding → Allow</strong></li>
+                      <li>Atau upload file MP4 langsung (pilih "Upload File")</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div style="position:relative;padding-bottom:30%;height:0;overflow:hidden;border-radius:12px;border:2px solid var(--abu-mid);background:#000;">
+                  <iframe id="yt-iframe"
+                    {% if yt_preview_id %}src="https://www.youtube.com/embed/{{ yt_preview_id }}"{% endif %}
+                    style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+                <div style="font-size:.72rem;color:var(--abu);margin-top:.4rem;">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Jika preview gelap/error → video tidak bisa dipakai. Gunakan video lain atau Upload File.
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload file -->
+            <div id="section-upload" style="display:{% if settings.get('hero_video_type','youtube')=='upload' %}block{% else %}none{% endif %};">
+              <div class="mb-3">
+                <label class="form-label">
+                  <i class="bi bi-file-earmark-play me-1 text-primary"></i>Upload File Video (MP4/WebM)
+                </label>
+                <input type="file" name="hero_video_file" class="form-control" accept="video/mp4,video/webm,video/ogg"
+                  id="input-video-file" onchange="previewVideo(this)">
+                <div style="font-size:.73rem;color:var(--abu);margin-top:.4rem;">
+                  <i class="bi bi-info-circle me-1"></i>Maksimal ukuran file: 50MB. Format: MP4 (direkomendasikan), WebM.
+                </div>
+              </div>
+              {% if settings.get('hero_video_url') and settings.get('hero_video_type','youtube')=='upload' %}
+              <div class="mb-3">
+                <label class="form-label">Video Saat Ini</label>
+                <video controls style="width:100%;max-width:480px;border-radius:12px;border:2px solid var(--abu-mid);">
+                  <source src="{{ settings.get('hero_video_url') }}" type="video/mp4">
+                </video>
+                <input type="hidden" name="hero_video_url" value="{{ settings.get('hero_video_url') }}">
+              </div>
+              {% else %}
+              <input type="hidden" name="hero_video_url" value="" id="hidden-video-url">
+              {% endif %}
+              <!-- Video preview setelah pilih file -->
+              <video id="video-preview" controls style="display:none;width:100%;max-width:480px;border-radius:12px;border:2px solid var(--hijau);margin-top:.5rem;"></video>
+            </div>
+
+            <!-- Opsi video -->
+            <hr style="border-color:var(--abu-terang);margin:1.2rem 0;">
+            <div id="section-options" style="display:{% if settings.get('hero_video_type','none')=='none' %}none{% else %}block{% endif %};">
+              <label class="form-label mb-3">Opsi Video</label>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div style="background:var(--bg-light);border-radius:12px;padding:1rem;border:1px solid var(--abu-mid);">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" name="hero_video_autoplay" id="autoplay"
+                        {% if settings.get('hero_video_autoplay','1')=='1' %}checked{% endif %}>
+                      <label class="form-check-label" for="autoplay" style="font-weight:700;font-size:.85rem;">
+                        <i class="bi bi-play-fill me-1 text-success"></i>Autoplay
+                      </label>
+                    </div>
+                    <div style="font-size:.72rem;color:var(--abu);margin-top:.3rem;">Video mulai otomatis saat halaman dibuka</div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div style="background:var(--bg-light);border-radius:12px;padding:1rem;border:1px solid var(--abu-mid);">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" name="hero_video_muted" id="muted"
+                        {% if settings.get('hero_video_muted','1')=='1' %}checked{% endif %}>
+                      <label class="form-check-label" for="muted" style="font-weight:700;font-size:.85rem;">
+                        <i class="bi bi-volume-mute-fill me-1 text-warning"></i>Muted (Bisu)
+                      </label>
+                    </div>
+                    <div style="font-size:.72rem;color:var(--abu);margin-top:.3rem;">Wajib aktif agar autoplay berjalan di browser</div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div style="background:var(--bg-light);border-radius:12px;padding:1rem;border:1px solid var(--abu-mid);">
+                    <label class="form-label mb-1" style="font-size:.82rem;font-weight:700;">
+                      <i class="bi bi-shadows me-1 text-primary"></i>Gelap Overlay
+                    </label>
+                    <input type="range" name="hero_overlay_opacity" class="form-range"
+                      min="0" max="1" step="0.05"
+                      value="{{ settings.get('hero_overlay_opacity','0.6') }}"
+                      oninput="document.getElementById('opacity-val').textContent=this.value">
+                    <div style="font-size:.72rem;color:var(--abu);">
+                      Nilai: <strong id="opacity-val">{{ settings.get('hero_overlay_opacity','0.6') }}</strong>
+                      (0=transparan, 1=gelap penuh)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tips card -->
+        <div style="background:linear-gradient(135deg,var(--biru-terang),var(--hijau-terang));border-radius:14px;padding:1.2rem 1.5rem;border:1px solid rgba(21,101,192,.15);">
+          <h6 style="font-weight:800;color:var(--biru-tua);margin-bottom:.6rem;"><i class="bi bi-lightbulb-fill me-2"></i>Tips Video Hero Profesional</h6>
+          <ul style="font-size:.8rem;color:var(--teks-medium);margin:0;padding-left:1.2rem;line-height:2;">
+            <li>Gunakan video <strong>landscape 16:9</strong> durasi 30-60 detik, di-loop</li>
+            <li>Pastikan <strong>Muted aktif</strong> agar autoplay berjalan di semua browser</li>
+            <li>Overlay <strong>0.5–0.7</strong> agar teks hero tetap terbaca jelas</li>
+            <li>YouTube: video harus bisa di-embed (bukan private/age-restricted)</li>
+            <li>Upload: compress video ke <strong>MP4 H.264</strong> untuk loading cepat</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ═══ SIDEBAR INFO ═══════════════════════════════════ -->
+      <div class="col-lg-4">
+        <!-- Status saat ini -->
+        <div class="admin-card mb-3">
+          <div class="admin-card-header"><h5><i class="bi bi-info-circle me-2 text-primary"></i>Status Sekarang</h5></div>
+          <div class="admin-card-body">
+            <div style="display:flex;align-items:center;gap:.8rem;padding:.8rem;background:var(--bg-light);border-radius:10px;margin-bottom:.7rem;">
+              <i class="bi bi-{% if settings.get('hero_video_type','youtube')=='youtube' %}youtube{% elif settings.get('hero_video_type')=='upload' %}camera-video-fill{% else %}x-circle{% endif %}"
+                style="font-size:1.5rem;color:{% if settings.get('hero_video_type','youtube')=='none' %}var(--abu){% else %}var(--hijau){% endif %};"></i>
+              <div>
+                <div style="font-size:.82rem;font-weight:700;">
+                  {% if settings.get('hero_video_type','youtube')=='youtube' %}Video YouTube Aktif
+                  {% elif settings.get('hero_video_type')=='upload' %}Video Upload Aktif
+                  {% else %}Video Dinonaktifkan{% endif %}
+                </div>
+                <div style="font-size:.72rem;color:var(--abu);">
+                  {% if settings.get('hero_video_url') %}URL/file tersimpan{% else %}Belum ada video{% endif %}
+                </div>
+              </div>
+            </div>
+            {% for label, val in [
+              ('Autoplay', 'Aktif' if settings.get('hero_video_autoplay','1')=='1' else 'Nonaktif'),
+              ('Muted', 'Aktif' if settings.get('hero_video_muted','1')=='1' else 'Nonaktif'),
+              ('Overlay', settings.get('hero_overlay_opacity','0.6')),
+            ] %}
+            <div class="d-flex justify-content-between py-1" style="font-size:.8rem;border-bottom:1px solid var(--abu-terang);">
+              <span style="color:var(--abu);">{{ label }}</span>
+              <strong>{{ val }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Aksi -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h5><i class="bi bi-floppy-fill me-2 text-success"></i>Simpan Pengaturan</h5></div>
+          <div class="admin-card-body">
+            <button type="submit" class="btn-hijau w-100 justify-content-center mb-2" style="border-radius:12px;padding:.85rem;">
+              <i class="bi bi-check-circle-fill"></i> Simpan Semua Perubahan
+            </button>
+            <a href="{{ url_for('beranda') }}" target="_blank"
+              style="display:flex;align-items:center;justify-content:center;gap:6px;padding:.75rem;border-radius:12px;background:var(--bg-light);border:1px solid var(--abu-mid);color:var(--teks-medium);font-size:.85rem;font-weight:600;text-decoration:none;transition:all .25s;"
+              onmouseover="this.style.background='var(--hijau-terang)';this.style.borderColor='var(--hijau)';this.style.color='var(--hijau-tua)'"
+              onmouseout="this.style.background='var(--bg-light)';this.style.borderColor='var(--abu-mid)';this.style.color='var(--teks-medium)'">
+              <i class="bi bi-eye"></i> Lihat Hasil di Beranda
+            </a>
+            <div style="font-size:.72rem;color:var(--abu);margin-top:.8rem;text-align:center;line-height:1.7;">
+              <i class="bi bi-shield-check me-1 text-success"></i>
+              Perubahan langsung aktif setelah disimpan
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Handle tipe perubahan
+function handleTypeChange(type) {
+  document.getElementById('section-youtube').style.display = type==='youtube' ? 'block' : 'none';
+  document.getElementById('section-upload').style.display  = type==='upload'  ? 'block' : 'none';
+  document.getElementById('section-options').style.display = type==='none'    ? 'none'  : 'block';
+
+  // Update visual type cards
+  document.querySelectorAll('.type-card').forEach(card => {
+    card.style.border = '2px solid var(--abu-mid)';
+    card.style.background = 'var(--bg-light)';
+    card.querySelectorAll('i').forEach(i => i.style.color='var(--abu)');
+  });
+  const activeLabel = document.querySelector(`input[value="${type}"]`);
+  if(activeLabel) {
+    const card = activeLabel.closest('label').querySelector('.type-card');
+    card.style.border = '2px solid var(--hijau)';
+    card.style.background = 'var(--hijau-terang)';
+    card.querySelector('i.bi').style.color = 'var(--hijau)';
+  }
+}
+
+// Click pada label juga trigger type cards styling
+document.querySelectorAll('.radio-type').forEach(radio => {
+  radio.addEventListener('change', function(){ handleTypeChange(this.value); });
+});
+document.querySelectorAll('.type-card').forEach(card => {
+  card.closest('label').addEventListener('click', function(){
+    const radio = this.querySelector('.radio-type');
+    radio.checked = true;
+    handleTypeChange(radio.value);
+  });
+});
+
+// YouTube preview + deteksi embed disabled
+const ytInput = document.getElementById('input-youtube-url');
+if(ytInput) {
+  ytInput.addEventListener('input', function(){
+    const url = this.value.trim();
+    // Regex ambil 11 karakter ID
+    const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+    const ytId = m ? m[1] : '';
+    const preview = document.getElementById('yt-preview');
+    const iframe  = document.getElementById('yt-iframe');
+    const warning = document.getElementById('embed-warning');
+
+    if(ytId) {
+      iframe.src = `https://www.youtube.com/embed/${ytId}`;
+      preview.style.display = 'block';
+      if(warning) warning.style.display = 'none';
+    } else {
+      preview.style.display = 'none';
+    }
+  });
+}
+
+// Deteksi "Video unavailable" via postMessage dari YouTube iframe
+window.addEventListener('message', function(e) {
+  if(e.origin !== 'https://www.youtube.com') return;
+  try {
+    const data = JSON.parse(e.data);
+    const warning = document.getElementById('embed-warning');
+    // YouTube kirim event info jika ada error embed
+    if(data.event === 'onError' || data.info === 150 || data.info === 101) {
+      if(warning) warning.style.display = 'block';
+    }
+  } catch(err) {}
+});
+
+// Cara kedua: cek apakah iframe load dengan content (pakai onerror-like check)
+const ytIframe = document.getElementById('yt-iframe');
+if(ytIframe) {
+  ytIframe.addEventListener('load', function() {
+    // Tunggu sebentar lalu cek tinggi content
+    setTimeout(function() {
+      try {
+        // Jika iframe bisa diakses contentWindow = same origin (tidak untuk YT)
+        // Tapi kita bisa cek apakah ada error dari title
+      } catch(e) {}
+    }, 2000);
+  });
+}
+
+// Video file preview
+function previewVideo(input) {
+  const preview = document.getElementById('video-preview');
+  if(input.files && input.files[0]) {
+    const url = URL.createObjectURL(input.files[0]);
+    preview.src = url;
+    preview.style.display = 'block';
+    preview.play();
+  }
+}
+</script>
+{% endblock %}

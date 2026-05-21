@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Berita & Artikel - PeTIK II Jombang{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Berita & Artikel</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Berita</li>
+    </ol></nav>
+  </div>
+</div>
+<section class="section-py">
+  <div class="container">
+    <!-- Filter -->
+    <div class="d-flex gap-2 flex-wrap mb-4 reveal">
+      {% for k, label in [('','Semua'),('kegiatan','Kegiatan'),('kunjungan','Kunjungan'),('event','Event'),('wisuda','Wisuda'),('donatur','Donatur')] %}
+      <a href="{{ url_for('berita', kategori=k) }}" class="btn btn-sm rounded-pill {% if kategori_aktif==k %}btn-success{% else %}btn-outline-success{% endif %}" style="font-size:0.82rem;">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="row g-4">
+      {% for b in berita_list %}
+      <div class="col-lg-4 col-md-6 reveal delay-{{ (loop.index % 4)+1 }}">
+        <div class="berita-card">
+          <div class="berita-thumbnail">
+            <i class="bi bi-newspaper"></i>
+            <span class="kategori-badge">{{ b.kategori.title() }}</span>
+          </div>
+          <div class="berita-body">
+            <h6>{{ b.judul }}</h6>
+            <p>{{ b.ringkasan }}</p>
+            <div class="berita-meta">
+              <i class="bi bi-calendar3"></i> {{ b.created_at.strftime('%d %b %Y') if b.created_at else '-' }}
+              <i class="bi bi-eye ms-2"></i> {{ b.views }}
+            </div>
+            <a href="{{ url_for('berita_detail', slug=b.slug) }}" class="baca-selengkapnya">
+              Baca Selengkapnya <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted py-5">
+        <i class="bi bi-newspaper fs-1 d-block mb-2 opacity-25"></i>
+        Belum ada berita.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

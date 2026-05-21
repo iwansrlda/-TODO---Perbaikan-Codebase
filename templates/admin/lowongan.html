@@ -1,0 +1,72 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Lowongan Kerja{% endblock %}
+{% block page_title %}Manajemen Lowongan Kerja Alumni{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div style="font-size:.88rem;color:var(--abu);">Total: <strong style="color:var(--hijau-tua);">{{ lowongan_list|length }}</strong> lowongan</div>
+  <button class="btn-hijau" style="font-size:.83rem;padding:.5rem 1.2rem;" data-bs-toggle="modal" data-bs-target="#modalTambahLowongan">
+    <i class="bi bi-plus-lg"></i> Tambah Lowongan
+  </button>
+</div>
+<div class="row g-4">
+  {% for l in lowongan_list %}
+  <div class="col-lg-6">
+    <div class="lowongan-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h6 class="fw-700 mb-1" style="font-size:.92rem;">{{ l.judul }}</h6>
+          <div style="font-size:.8rem;color:var(--abu);">
+            <i class="bi bi-building me-1"></i>{{ l.perusahaan }}
+            <i class="bi bi-geo-alt ms-2 me-1"></i>{{ l.lokasi }}
+          </div>
+        </div>
+        <span style="background:{% if l.is_active %}var(--hijau-terang);color:var(--hijau-tua){% else %}#FFEBEE;color:#C62828{% endif %};font-size:.7rem;padding:3px 10px;border-radius:15px;font-weight:600;flex-shrink:0;">{% if l.is_active %}Aktif{% else %}Nonaktif{% endif %}</span>
+      </div>
+      {% if l.gaji_range %}<div style="font-size:.8rem;color:var(--biru);font-weight:600;"><i class="bi bi-cash me-1"></i>{{ l.gaji_range }}</div>{% endif %}
+      {% if l.deadline %}<div style="font-size:.77rem;color:var(--abu);margin-top:4px;"><i class="bi bi-calendar me-1"></i>Deadline: {{ l.deadline }}</div>{% endif %}
+      <div class="mt-2">
+        <form method="POST" action="{{ url_for('admin_hapus_lowongan', lid=l.id) }}" onsubmit="return confirm('Hapus lowongan ini?')" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" style="font-size:.72rem;"><i class="bi bi-trash"></i> Hapus</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center py-5 text-muted">
+    <i class="bi bi-briefcase" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:.3;"></i>
+    Belum ada lowongan kerja.
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Modal Tambah -->
+<div class="modal fade" id="modalTambahLowongan" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="border-radius:var(--radius-lg);border:none;">
+      <div class="modal-header" style="background:var(--gradient-main);color:white;border-radius:var(--radius-lg) var(--radius-lg) 0 0;">
+        <h6 class="modal-title fw-700"><i class="bi bi-briefcase me-2"></i>Tambah Lowongan Kerja</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_tambah_lowongan') }}">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label fw-600" style="font-size:.83rem;">Judul Posisi *</label><input type="text" name="judul" class="form-control" required placeholder="mis: Network Engineer Junior"></div>
+            <div class="col-md-6"><label class="form-label fw-600" style="font-size:.83rem;">Perusahaan *</label><input type="text" name="perusahaan" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label fw-600" style="font-size:.83rem;">Lokasi</label><input type="text" name="lokasi" class="form-control" placeholder="mis: Surabaya, Jawa Timur"></div>
+            <div class="col-md-6"><label class="form-label fw-600" style="font-size:.83rem;">Range Gaji</label><input type="text" name="gaji_range" class="form-control" placeholder="mis: Rp 4.000.000 - Rp 6.000.000"></div>
+            <div class="col-md-6"><label class="form-label fw-600" style="font-size:.83rem;">Deadline</label><input type="date" name="deadline" class="form-control"></div>
+            <div class="col-12"><label class="form-label fw-600" style="font-size:.83rem;">Deskripsi</label><textarea name="deskripsi" class="form-control" rows="3"></textarea></div>
+            <div class="col-12"><label class="form-label fw-600" style="font-size:.83rem;">Syarat (pisahkan dengan |)</label><input type="text" name="syarat" class="form-control" placeholder="Alumni PeTIK|Pengalaman 0-2 tahun|..."></div>
+            <div class="col-12"><label class="form-label fw-600" style="font-size:.83rem;">Kontak</label><input type="text" name="kontak" class="form-control" placeholder="email@perusahaan.com atau nomor WA"></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="is_active" id="loActive" checked><label class="form-check-label fw-600" for="loActive" style="font-size:.83rem;">Aktifkan lowongan</label></div></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn-hijau" style="font-size:.83rem;padding:.5rem 1.5rem;"><i class="bi bi-check2"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

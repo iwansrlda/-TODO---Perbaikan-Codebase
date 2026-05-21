@@ -1,0 +1,223 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'Edit' if mode=='edit' else 'Tambah' }} Anggota Struktur — Admin PeTIK{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{{ url_for('admin_struktur') }}" class="btn btn-sm" style="background:var(--abu-terang);border:none;border-radius:10px;padding:8px 14px;">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h4 class="fw-800 mb-0">{{ 'Edit Anggota' if mode=='edit' else 'Tambah Anggota Baru' }}</h4>
+    <p style="color:var(--abu);font-size:.82rem;margin:0;">Struktur Organisasi PeTIK II Jombang</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="POST" enctype="multipart/form-data" id="struktur-form">
+
+      <!-- ── IDENTITAS ── -->
+      <div class="admin-card mb-4">
+        <div class="admin-card-header">
+          <h5><i class="bi bi-person-badge-fill me-2 text-success"></i>Identitas</h5>
+        </div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-700">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" name="nama" class="form-control"
+                     value="{{ item.nama if item else '' }}" required
+                     placeholder="Nama lengkap / nama institusi">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-700">Jabatan <span class="text-danger">*</span></label>
+              <input type="text" name="jabatan" class="form-control"
+                     value="{{ item.jabatan if item else '' }}" required
+                     placeholder="cth: Direktur Utama PeTIK Jombang">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-700">Bidang</label>
+              <select name="bidang" class="form-select">
+                <option value="">-- Pilih --</option>
+                {% for b in ['Pembina','Pimpinan','SDM','Media','Akademik','Kepesantrenan','Operasional','Keuangan','Lainnya'] %}
+                <option value="{{ b }}" {{ 'selected' if item and item.bidang==b }}>{{ b }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-700">Deskripsi / Tugas Pokok</label>
+              <textarea name="deskripsi" class="form-control" rows="3"
+                        placeholder="Tugas dan tanggung jawab utama jabatan ini...">{{ item.deskripsi if item else '' }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── KONTAK ── -->
+      <div class="admin-card mb-4">
+        <div class="admin-card-header">
+          <h5><i class="bi bi-telephone-fill me-2 text-primary"></i>Kontak</h5>
+        </div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-700">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control"
+                       value="{{ item.email if item else '' }}"
+                       placeholder="email@contoh.com">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700">No. HP / WhatsApp</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-whatsapp text-success"></i></span>
+                <input type="tel" name="no_hp" class="form-control"
+                       value="{{ item.no_hp if item else '' }}"
+                       placeholder="08xx-xxxx-xxxx">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── POSISI ── -->
+      <div class="admin-card mb-4">
+        <div class="admin-card-header">
+          <h5><i class="bi bi-diagram-3-fill me-2 text-warning"></i>Posisi dalam Struktur</h5>
+        </div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-700">Level Hierarki</label>
+              <select name="level" class="form-select" id="sel-level">
+                {% for val, lbl in [(0,'Level 0 — Pembina'),(1,'Level 1 — Pimpinan'),(2,'Level 2 — Staf/Dosen')] %}
+                <option value="{{ val }}" {{ 'selected' if item and item.level==val }}>{{ lbl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-700">Atasan / Parent</label>
+              <select name="parent_id" class="form-select">
+                <option value="">— Tidak Ada —</option>
+                {% for p in parents %}
+                <option value="{{ p.id }}"
+                  {{ 'selected' if item and item.parent_id==p.id }}>
+                  [L{{ p.level }}] {{ p.nama }} ({{ p.jabatan[:25] }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-700">Urutan Tampil</label>
+              <input type="number" name="urutan" class="form-control" min="0" max="99"
+                     value="{{ item.urutan if item else 99 }}">
+              <div style="font-size:.7rem;color:var(--abu);margin-top:.3rem;">Angka kecil = tampil lebih awal</div>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="is_active" id="sw-aktif"
+                       {{ 'checked' if not item or item.is_active }}>
+                <label class="form-check-label fw-700" for="sw-aktif">Tampilkan di halaman publik</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol -->
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn-hijau px-5" style="font-size:.95rem;padding:.8rem 2rem;">
+          <i class="bi bi-{{ 'check-lg' if mode=='edit' else 'plus-lg' }}"></i>
+          {{ 'Simpan Perubahan' if mode=='edit' else 'Tambah Anggota' }}
+        </button>
+        <a href="{{ url_for('admin_struktur') }}" class="btn btn-outline-secondary rounded-pill px-4">
+          Batal
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── SIDEBAR FOTO ── -->
+  <div class="col-lg-4">
+    <div class="admin-card sticky-top" style="top:80px;">
+      <div class="admin-card-header">
+        <h5><i class="bi bi-camera-fill me-2 text-warning"></i>Foto Profil</h5>
+      </div>
+      <div class="admin-card-body text-center">
+
+        <!-- Preview foto -->
+        <div style="position:relative;display:inline-block;margin-bottom:1.2rem;">
+          <div id="foto-preview-wrap" style="width:150px;height:150px;border-radius:50%;overflow:hidden;border:4px solid var(--abu-mid);background:var(--bg-light);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+            {% if item and item.foto %}
+            <img id="foto-preview" src="{{ url_for('static', filename=item.foto) }}"
+                 style="width:100%;height:100%;object-fit:cover;">
+            {% else %}
+            <div id="foto-placeholder" style="font-size:3rem;color:var(--abu);">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <img id="foto-preview" style="display:none;width:100%;height:100%;object-fit:cover;">
+            {% endif %}
+          </div>
+          <!-- Badge edit -->
+          <label for="foto-input" style="position:absolute;bottom:5px;right:5px;width:34px;height:34px;border-radius:50%;background:var(--hijau);color:white;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);font-size:.9rem;">
+            <i class="bi bi-camera-fill"></i>
+          </label>
+        </div>
+
+        <input type="file" name="foto" id="foto-input" accept="image/*" class="d-none" form="struktur-form">
+
+        <div style="font-size:.78rem;color:var(--abu);line-height:1.8;">
+          <i class="bi bi-info-circle me-1"></i>
+          Format: JPG, PNG, WEBP<br>
+          Ukuran max: 2MB<br>
+          Rekomendasi: foto formal 1:1
+        </div>
+
+        {% if item and item.foto %}
+        <div style="margin-top:.8rem;padding:.6rem 1rem;background:var(--hijau-terang);border-radius:10px;font-size:.75rem;color:var(--hijau-tua);font-weight:600;">
+          <i class="bi bi-check-circle-fill me-1"></i>Foto tersedia
+        </div>
+        {% endif %}
+
+        <!-- Tips card -->
+        <div style="margin-top:1.2rem;background:linear-gradient(135deg,#FFF8E1,#FFF3CD);border-radius:12px;padding:.9rem;text-align:left;border:1px solid rgba(249,168,37,.2);">
+          <div style="font-size:.75rem;font-weight:800;color:#E65100;margin-bottom:.5rem;">
+            <i class="bi bi-lightbulb-fill me-1"></i>Tips Foto Bagus
+          </div>
+          <ul style="font-size:.72rem;color:#795548;margin:0;padding-left:1rem;line-height:1.9;">
+            <li>Background netral / polos</li>
+            <li>Pencahayaan cukup & merata</li>
+            <li>Ekspresi profesional & ramah</li>
+            <li>Resolusi minimal 300×300px</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Preview foto sebelum upload
+document.getElementById('foto-input').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  if (file.size > 2*1024*1024) {
+    alert('Ukuran foto maksimal 2MB!');
+    this.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('foto-preview');
+    const ph  = document.getElementById('foto-placeholder');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    if (ph) ph.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}
+{% endblock %}

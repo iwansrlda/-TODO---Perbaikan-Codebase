@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+{% block title %}Tentang Kami - PeTIK II Jombang{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Tentang Kami</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Tentang Kami</li>
+    </ol></nav>
+  </div>
+</div>
+
+<!-- SEJARAH -->
+<section class="section-py" id="sejarah">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 reveal-left">
+        <span class="badge-label">Sejarah</span>
+        <h2 class="fw-800 mt-2">Perjalanan Panjang<br><span style="color:var(--hijau);">Mengabdi untuk Negeri</span></h2>
+        <div class="divider-emas" style="margin:1rem 0;"></div>
+        <p style="color:#616161;line-height:1.9;">PeTIK (Pesantren Teknologi Informasi dan Komunikasi) hadir sebagai jawaban atas kebutuhan tenaga IT yang kompeten di Indonesia. Didirikan oleh Yayasan Baitul Maal PLN (YBM PLN), lembaga ini menggabungkan nilai-nilai pesantren dengan pendidikan teknologi modern.</p>
+        <p style="color:#616161;line-height:1.9;">PeTIK II Jombang merupakan cabang ke-2 yang berlokasi di Jombang, Jawa Timur. Kehadirannya bertujuan menjangkau pemuda-pemudi berpotensi dari wilayah Jawa Timur dan sekitarnya untuk mendapatkan pendidikan IT berkualitas secara gratis.</p>
+        <p style="color:#616161;line-height:1.9;">Hingga saat ini, PeTIK II Jombang telah meluluskan lebih dari <strong style="color:var(--hijau);">320 santri</strong> yang tersebar di berbagai perusahaan IT, ISP, startup, dan lembaga pendidikan di seluruh Indonesia.</p>
+      </div>
+      <div class="col-lg-6 reveal-right">
+        <div style="background:linear-gradient(135deg,var(--hijau-terang),var(--biru-terang));border-radius:var(--radius-lg);padding:2rem;">
+          <h6 class="fw-700 mb-4" style="color:var(--hijau-tua)">Tonggak Sejarah PeTIK II Jombang</h6>
+          <div class="timeline-seleksi">
+            {% for item in [
+              ('2018','Berdirinya PeTIK II Jombang atas dukungan YBM PLN dengan angkatan pertama 15 santri.'),
+              ('2019','Perluasan program, penambahan laboratorium, dan peluncuran program Web Development.'),
+              ('2020','Bertahan di masa pandemi dengan sistem pembelajaran hybrid. Wisuda angkatan ke-4.'),
+              ('2021','Kerjasama dengan 20+ perusahaan mitra. Tingkat penyaluran kerja mencapai 85%.'),
+              ('2022','Renovasi asrama dan laboratorium. Angkatan ke-7 dengan 30 santri.'),
+              ('2023','Peluncuran program magang industri. Santri pertama diterima di PT Telkom Indonesia.'),
+              ('2024','12 angkatan, 320+ alumni. Mitra industri berkembang menjadi 45+ perusahaan.'),
+            ] %}
+            <div class="timeline-item">
+              <div class="timeline-dot">{{ loop.index }}</div>
+              <h6>{{ item[0] }}</h6>
+              <p>{{ item[1] }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISI MISI -->
+<section class="section-py" id="visi-misi" style="background:var(--abu-terang);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Visi & Misi</span>
+      <h2>Landasan <span>Gerak Kami</span></h2>
+      <div class="divider-emas"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5 reveal-left">
+        <div style="background:linear-gradient(135deg,var(--hijau),var(--biru));border-radius:var(--radius-lg);padding:2.5rem;color:white;height:100%;">
+          <div style="font-size:3rem;margin-bottom:1rem;">🎯</div>
+          <h4 class="fw-800 mb-3">Visi</h4>
+          <p style="font-size:1.05rem;line-height:1.9;opacity:0.95;">"Menjadi pusat pembelajaran Teknologi Informasi dan Komunikasi yang melahirkan generasi Islami berkompetensi tinggi, berakhlak mulia, dan siap berkontribusi di era digital."</p>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal-right">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:2.5rem;height:100%;box-shadow:var(--bayangan);">
+          <div style="font-size:3rem;margin-bottom:1rem;">🚀</div>
+          <h4 class="fw-800 mb-3" style="color:var(--hijau-tua)">Misi</h4>
+          <div class="d-flex flex-column gap-3">
+            {% for misi in [
+              ('bi-book-fill','<strong>Center of Learning</strong> — Menjadi pusat pembelajaran khususnya Ilmu Teknologi Informasi dan Komunikasi yang berkualitas dan aksesibel.'),
+              ('bi-code-slash','<strong>Technopreneur</strong> — Mengembangkan perangkat lunak dan solusi digital sesuai dengan target kebutuhan pasar industri nasional.'),
+              ('bi-moon-stars-fill','<strong>Pesantren</strong> — Menyelenggarakan pendidikan vokasi IT yang didukung oleh pendidikan agama dan pembentukan akhlak mulia.'),
+              ('bi-camera-video-fill','<strong>Social Media</strong> — Membentuk generasi profesional modern melalui konten digital, podcaster, YouTube, WordPress dan media sosial.'),
+              ('bi-gift','<strong>Beasiswa Penuh</strong> — Memastikan aksesibilitas pendidikan IT gratis bagi dhuafa dan generasi muda dari keluarga berkemampuan terbatas.'),
+            ] %}
+            <div class="d-flex gap-3 align-items-start">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--hijau-terang);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi {{ misi[0] }}" style="color:var(--hijau);"></i>
+              </div>
+              <p style="font-size:0.9rem;color:var(--teks-medium);margin:0;line-height:1.7;">{{ misi[1] }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STRUKTUR ORGANISASI ══════════════════════════════════ -->
+<section class="section-py org-section" id="struktur">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <span class="badge-label">Struktur Organisasi</span>
+      <h2>Jajaran <span>Pimpinan & Staf</span></h2>
+      <div class="divider-emas"></div>
+      <p style="color:var(--abu);max-width:500px;margin:.8rem auto 0;font-size:.88rem;">
+        Klik kartu untuk melihat profil lengkap & foto detail
+      </p>
+    </div>
+
+    <!-- ── ORG CHART TREE ──────────────────────────────────── -->
+    <div class="org-tree-container reveal">
+
+      {# Ambil data dari DB, fallback ke dummy jika kosong #}
+      {% set level0 = struktur|selectattr('level','equalto',0)|selectattr('is_active','equalto',1)|list if struktur else [] %}
+      {% set level1 = struktur|selectattr('level','equalto',1)|selectattr('is_active','equalto',1)|list if struktur else [] %}
+      {% set level2 = struktur|selectattr('level','equalto',2)|selectattr('is_active','equalto',1)|list if struktur else [] %}
+
+      <!-- ROW 0: YBM PLN -->
+      <div class="org-row">
+        {% if level0 %}
+          {% for m in level0 %}
+          <div class="org-box org-box-sponsor"
+               data-id="{{ m.id }}"
+               data-nama="{{ m.nama|e }}"
+               data-jabatan="{{ m.jabatan|e }}"
+               data-bidang="{{ (m.bidang or '')|e }}"
+               data-deskripsi="{{ (m.deskripsi or '')|e }}"
+               data-email="{{ (m.email or '')|e }}"
+               data-hp="{{ (m.no_hp or '')|e }}"
+               data-foto="{{ url_for('static', filename=m.foto) if m.foto else '' }}"
+               onclick="openOrgModal(this)">
+            <div class="org-box-photo">
+              {% if m.foto %}<img src="{{ url_for('static', filename=m.foto) }}" alt="{{ m.nama }}">
+              {% else %}<div class="org-initials" style="background:linear-gradient(135deg,#F9A825,#FFD54F);color:#5D4037;">YBM</div>{% endif %}
+            </div>
+            <div class="org-box-info">
+              <div class="org-box-name">{{ m.nama }}</div>
+              <div class="org-box-title">{{ m.jabatan }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="org-box org-box-sponsor">
+            <div class="org-box-photo"><div class="org-initials" style="background:linear-gradient(135deg,#F9A825,#FFD54F);color:#5D4037;"><i class="bi bi-building-fill"></i></div></div>
+            <div class="org-box-info"><div class="org-box-name">YBM PLN</div><div class="org-box-title">Yayasan Baitul Maal PLN — Pembina</div></div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Garis turun -->
+      <div class="org-line-down"><div class="vline"></div></div>
+
+      <!-- ROW 1: Direktur -->
+      <div class="org-row">
+        {% if level1 %}
+          {% for m in level1|sort(attribute='urutan') %}
+          <div class="org-box org-box-director"
+               data-id="{{ m.id }}"
+               data-nama="{{ m.nama|e }}"
+               data-jabatan="{{ m.jabatan|e }}"
+               data-bidang="{{ (m.bidang or '')|e }}"
+               data-deskripsi="{{ (m.deskripsi or '')|e }}"
+               data-email="{{ (m.email or '')|e }}"
+               data-hp="{{ (m.no_hp or '')|e }}"
+               data-foto="{{ url_for('static', filename=m.foto) if m.foto else '' }}"
+               onclick="openOrgModal(this)">
+            <div class="org-box-photo">
+              {% if m.foto %}<img src="{{ url_for('static', filename=m.foto) }}" alt="{{ m.nama }}">
+              {% else %}<div class="org-initials" style="background:linear-gradient(135deg,#2E7D32,#43A047);color:white;">{{ m.nama[:2]|upper }}</div>{% endif %}
+            </div>
+            <div class="org-box-info">
+              <div class="org-box-name">{{ m.nama }}</div>
+              <div class="org-box-title">{{ m.jabatan }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="org-box org-box-director">
+            <div class="org-box-photo"><div class="org-initials" style="background:linear-gradient(135deg,#2E7D32,#43A047);color:white;"><i class="bi bi-person-fill"></i></div></div>
+            <div class="org-box-info"><div class="org-box-name">Direktur Utama PeTIK Jombang</div><div class="org-box-title">Pimpinan Tertinggi</div></div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Garis turun + horizontal ke level 2 -->
+      <div class="org-line-branch">
+        <div class="vline"></div>
+        <div class="hline"></div>
+      </div>
+
+      <!-- ROW 2: Staf & Dosen — grid 4 kolom -->
+      <div class="org-row org-row-grid">
+        {% if level2 %}
+          {% for m in level2|sort(attribute='urutan') %}
+          {# Warna per bidang #}
+          {% if m.bidang == 'SDM' or m.bidang == 'Keuangan' %}{% set clr='#1565C0' %}{% set clrBg='#E3F2FD' %}{% set icon='bi-people-fill' %}
+          {% elif m.bidang == 'Media' %}{% set clr='#6A1B9A' %}{% set clrBg='#F3E5F5' %}{% set icon='bi-camera-video-fill' %}
+          {% elif m.bidang == 'Kepesantrenan' %}{% set clr='#E65100' %}{% set clrBg='#FFF3E0' %}{% set icon='bi-moon-stars-fill' %}
+          {% else %}{% set clr='#2E7D32' %}{% set clrBg='#E8F5E9' %}{% set icon='bi-mortarboard-fill' %}{% endif %}
+
+          <div class="org-box org-box-staff" style="--bclr:{{ clr }};--bclr-bg:{{ clrBg }};"
+               data-id="{{ m.id }}"
+               data-nama="{{ m.nama|e }}"
+               data-jabatan="{{ m.jabatan|e }}"
+               data-bidang="{{ (m.bidang or '')|e }}"
+               data-deskripsi="{{ (m.deskripsi or '')|e }}"
+               data-email="{{ (m.email or '')|e }}"
+               data-hp="{{ (m.no_hp or '')|e }}"
+               data-foto="{{ url_for('static', filename=m.foto) if m.foto else '' }}"
+               data-clr="{{ clr }}"
+               onclick="openOrgModal(this)">
+            <!-- Titik koneksi atas -->
+            <div class="org-dot-top"></div>
+            <div class="org-box-photo">
+              {% if m.foto %}<img src="{{ url_for('static', filename=m.foto) }}" alt="{{ m.nama }}">
+              {% else %}<div class="org-initials" style="background:{{ clrBg }};color:{{ clr }};">{{ m.nama[:2]|upper }}</div>{% endif %}
+            </div>
+            <div class="org-box-info">
+              <div class="org-box-name">{{ m.nama }}</div>
+              <div class="org-box-title">{{ m.jabatan }}</div>
+              <div class="org-box-badge"><i class="bi {{ icon }}"></i> {{ m.bidang }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          {# Fallback dummy #}
+          {% for item in [
+            ('SDM & Keuangan','SDM','#1565C0','#E3F2FD','bi-people-fill'),
+            ('Konten & Sosmed','Media','#6A1B9A','#F3E5F5','bi-camera-video-fill'),
+            ('Dosen Perangkat Lunak','Akademik','#2E7D32','#E8F5E9','bi-code-slash'),
+            ('Dosen Digital Marketing','Akademik','#2E7D32','#E8F5E9','bi-mortarboard-fill'),
+            ('Kepengasuhan','Kepesantrenan','#E65100','#FFF3E0','bi-moon-stars-fill'),
+            ('Kabid Kurikulum','Akademik','#2E7D32','#E8F5E9','bi-book-fill'),
+          ] %}
+          <div class="org-box org-box-staff" style="--bclr:{{ item[2] }};--bclr-bg:{{ item[3] }};">
+            <div class="org-dot-top"></div>
+            <div class="org-box-photo"><div class="org-initials" style="background:{{ item[3] }};color:{{ item[2] }};"><i class="bi {{ item[4] }}"></i></div></div>
+            <div class="org-box-info">
+              <div class="org-box-name">{{ item[0] }}</div>
+              <div class="org-box-title">Jabatan belum diisi</div>
+              <div class="org-box-badge"><i class="bi {{ item[4] }}"></i> {{ item[1] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+    </div><!-- end org-tree-container -->
+  </div>
+</section>
+
+<!-- ── MODAL DETAIL ──────────────────────────────────────────── -->
+<div id="org-modal" onclick="closeOrgModal()">
+  <div class="org-modal-inner" onclick="event.stopPropagation()">
+    <button class="org-modal-close" onclick="closeOrgModal()"><i class="bi bi-x-lg"></i></button>
+    <div class="org-modal-photo-wrap">
+      <img id="om-photo" src="" alt="">
+      <div id="om-initials" class="om-initials-fb" style="display:none;"></div>
+    </div>
+    <div class="org-modal-body">
+      <div id="om-badge" class="om-badge"></div>
+      <h4 id="om-name" class="om-name"></h4>
+      <p  id="om-title" class="om-title"></p>
+      <p  id="om-desc"  class="om-desc"  style="display:none;"></p>
+      <div id="om-contacts" class="om-contacts"></div>
+    </div>
+  </div>
+</div>
+<!-- LEGALITAS -->
+<section class="section-py" id="legalitas" style="background:linear-gradient(135deg,var(--hijau-terang),var(--biru-terang));">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Legalitas & Naungan</span>
+      <h2>Terpercaya & <span>Berlandaskan Hukum</span></h2>
+      <div class="divider-emas"></div>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for item in [
+        ('bi-shield-check','YBM PLN','Yayasan Baitul Maal PLN sebagai pembina dan penyandang dana program pendidikan PeTIK secara nasional.'),
+        ('bi-card-text','Ijin Operasional','Terdaftar resmi sebagai Lembaga Kursus dan Pelatihan (LKP) dengan izin dari Dinas Pendidikan.'),
+        ('bi-award','Akreditasi','Program pendidikan telah mendapatkan pengakuan dari instansi terkait dengan kurikulum berbasis industri.'),
+        ('bi-file-earmark-check','NPWP & Legalitas','Lembaga beroperasi secara legal dan transparan dengan pelaporan keuangan yang dapat dipertanggungjawabkan.'),
+      ] %}
+      <div class="col-md-6 col-lg-3 reveal delay-{{ loop.index }}">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:1.8rem;text-align:center;box-shadow:var(--bayangan);height:100%;">
+          <i class="bi {{ item[0] }}" style="font-size:2.5rem;color:var(--hijau);display:block;margin-bottom:1rem;"></i>
+          <h6 class="fw-700">{{ item[1] }}</h6>
+          <p style="font-size:0.83rem;color:var(--abu);">{{ item[2] }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}{% block extra_js %}
+<!-- Modal Detail Struktur -->
+<script>
+/* ── OPEN MODAL dari data-attributes ───────────────────────── */
+function openOrgModal(el) {
+  const d = el.dataset;
+  const modal = document.getElementById('org-modal');
+  const photo = document.getElementById('om-photo');
+  const init  = document.getElementById('om-initials');
+  const wrap  = document.querySelector('.org-modal-photo-wrap');
+
+  // ── FOTO ──────────────────────────────────────────────────
+  if (d.foto) {
+    photo.src = d.foto;
+    photo.style.display = 'block';
+    init.style.display  = 'none';
+    // Warna latar foto wrap
+    wrap.style.background = 'linear-gradient(135deg,#1a2332,#0d1b2a)';
+  } else {
+    photo.style.display = 'none';
+    init.style.display  = 'flex';
+    init.textContent    = (d.nama || '??').substring(0,2).toUpperCase();
+    // Warna sesuai bidang
+    const colors = {
+      'SDM':'linear-gradient(135deg,#1565C0,#1976D2)',
+      'Media':'linear-gradient(135deg,#6A1B9A,#7B1FA2)',
+      'Kepesantrenan':'linear-gradient(135deg,#E65100,#F57C00)',
+      'Akademik':'linear-gradient(135deg,#2E7D32,#388E3C)',
+      'Keuangan':'linear-gradient(135deg,#F57F17,#F9A825)',
+      'Pembina':'linear-gradient(135deg,#F9A825,#FFD54F)',
+    };
+    wrap.style.background = colors[d.bidang] || 'linear-gradient(135deg,#2E7D32,#43A047)';
+  }
+
+  // ── BADGE BIDANG ──────────────────────────────────────────
+  const badge = document.getElementById('om-badge');
+  if (d.bidang) {
+    badge.textContent   = d.bidang;
+    badge.style.display = 'inline-flex';
+    if (d.clr) {
+      badge.style.background = d.clr + '18';
+      badge.style.color      = d.clr;
+      badge.style.borderColor = d.clr + '40';
+    }
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // ── TEKS ──────────────────────────────────────────────────
+  document.getElementById('om-name').textContent  = d.nama    || '—';
+  document.getElementById('om-title').textContent = d.jabatan || '—';
+
+  const desc = document.getElementById('om-desc');
+  if (d.deskripsi) {
+    desc.textContent   = d.deskripsi;
+    desc.style.display = 'block';
+  } else {
+    desc.style.display = 'none';
+  }
+
+  // ── KONTAK ────────────────────────────────────────────────
+  const contacts = document.getElementById('om-contacts');
+  let ctHtml = '';
+  if (d.email)
+    ctHtml += `<a href="mailto:${d.email}" class="om-ct email">
+      <i class="bi bi-envelope-fill"></i><span>${d.email}</span></a>`;
+  if (d.hp)
+    ctHtml += `<a href="https://wa.me/${d.hp.replace(/\D/g,'')}" target="_blank" class="om-ct wa">
+      <i class="bi bi-whatsapp"></i><span>${d.hp}</span></a>`;
+  if (!ctHtml)
+    ctHtml = '<div style="font-size:.75rem;color:var(--abu);text-align:center;padding:.4rem 0;"><i class="bi bi-info-circle me-1"></i>Kontak belum diisi</div>';
+  contacts.innerHTML = ctHtml;
+
+  // ── TAMPILKAN MODAL ───────────────────────────────────────
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOrgModal() {
+  document.getElementById('org-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Klik backdrop → tutup
+document.getElementById('org-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeOrgModal();
+});
+
+// ESC → tutup
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeOrgModal();
+});
+</script>
+{% endblock %}

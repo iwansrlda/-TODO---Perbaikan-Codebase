@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Halaman Tidak Ditemukan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0a1628;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── BINTANG ─────────────────────────────────────────────── */
+    .stars { position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .star {
+      position:absolute; border-radius:50%; background:white;
+      animation: twinkle var(--dur,3s) ease-in-out infinite;
+      animation-delay: var(--d,0s);
+    }
+    @keyframes twinkle {
+      0%,100%{opacity:.15;transform:scale(1)}
+      50%{opacity:1;transform:scale(1.8)}
+    }
+
+    /* ── BLOBS ───────────────────────────────────────────────── */
+    .blob {
+      position:fixed; border-radius:50%;
+      filter:blur(90px); opacity:.12; pointer-events:none;
+      animation: blobMove 12s ease-in-out infinite;
+    }
+    .b1{width:600px;height:600px;background:#2E7D32;top:-200px;right:-200px;}
+    .b2{width:450px;height:450px;background:#1565C0;bottom:-150px;left:-150px;animation-delay:-6s;}
+    .b3{width:300px;height:300px;background:#F9A825;top:40%;left:40%;animation-delay:-3s;}
+    @keyframes blobMove {
+      0%,100%{transform:translate(0,0) scale(1)}
+      33%{transform:translate(-40px,30px) scale(1.1)}
+      66%{transform:translate(30px,-40px) scale(.9)}
+    }
+
+    /* ── GRID PATTERN ────────────────────────────────────────── */
+    .grid-bg {
+      position:fixed; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    /* ── MAIN CONTENT ────────────────────────────────────────── */
+    .content {
+      position:relative; z-index:10;
+      text-align:center; padding:2rem;
+      max-width:680px; width:100%;
+    }
+
+    /* ── 404 GLITCH ──────────────────────────────────────────── */
+    .num-404 {
+      font-size: clamp(9rem, 24vw, 17rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -8px;
+      position: relative;
+      user-select: none;
+      animation: gradShift 5s ease infinite;
+      background: linear-gradient(135deg, #43A047, #F9A825, #1565C0, #43A047);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    /* Glow layer */
+    .num-404::before {
+      content: '404';
+      position:absolute; inset:0;
+      background: linear-gradient(135deg,#2E7D32,#F9A825);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+      filter: blur(45px); opacity:.5;
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    /* Glitch layer */
+    .num-404::after {
+      content: '404';
+      position:absolute; inset:0;
+      background: linear-gradient(135deg,#ff4444,#ff8800);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+      opacity: 0;
+      animation: glitchLayer 4s ease-in-out infinite;
+    }
+    @keyframes gradShift {
+      0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+    }
+    @keyframes glowPulse {
+      0%,100%{opacity:.3;transform:scale(1)} 50%{opacity:.65;transform:scale(1.04)}
+    }
+    @keyframes glitchLayer {
+      0%,88%,100%{opacity:0;transform:none}
+      89%{opacity:.7;transform:translate(-5px,2px) skew(-2deg)}
+      90%{opacity:0;transform:none}
+      91%{opacity:.5;transform:translate(5px,-2px) skew(2deg)}
+      92%{opacity:0;transform:none}
+    }
+
+    /* ── FASE 1: ERROR ───────────────────────────────────────── */
+    #phase-error { animation: fadeIn .5s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    .error-icon {
+      font-size: 3.5rem; display:block; margin-bottom:.5rem;
+      animation: iconShake 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(249,168,37,.4));
+    }
+    @keyframes iconShake {
+      0%,90%,100%{transform:rotate(0)}
+      91%{transform:rotate(-8deg)}
+      92%{transform:rotate(8deg)}
+      93%{transform:rotate(-4deg)}
+      94%{transform:rotate(4deg)}
+      95%{transform:rotate(0)}
+    }
+
+    .error-title {
+      font-size: clamp(1.1rem,3vw,1.6rem);
+      font-weight: 800; color:white; margin-bottom:.5rem;
+      animation: fadeIn .6s .1s ease both;
+    }
+    .error-desc {
+      color: rgba(255,255,255,.55); font-size:.9rem;
+      line-height: 1.8; margin-bottom:1.8rem;
+      animation: fadeIn .6s .2s ease both;
+    }
+
+    /* Fake browser error detail */
+    .fake-error-box {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,100,100,.2);
+      border-radius: 14px; padding:1rem 1.3rem;
+      font-size:.78rem; color:rgba(255,100,100,.7);
+      text-align:left; margin-bottom:1.5rem;
+      font-family: 'Courier New', monospace;
+      animation: fadeIn .6s .3s ease both;
+      line-height: 1.8;
+    }
+    .fake-error-box .err-line { display:flex; gap:.5rem; align-items:flex-start; }
+    .fake-error-box .err-code { color:rgba(255,80,80,.9); font-weight:700; }
+
+    /* ── PROGRESS BAR (countdown) ────────────────────────────── */
+    .countdown-wrap {
+      animation: fadeIn .5s .4s ease both;
+    }
+    .countdown-label {
+      font-size:.75rem; color:rgba(255,255,255,.35);
+      letter-spacing:1px; margin-bottom:.5rem;
+    }
+    .progress-bar-track {
+      width:100%; max-width:320px; height:4px;
+      background:rgba(255,255,255,.1); border-radius:2px;
+      margin:0 auto .5rem; overflow:hidden;
+    }
+    .progress-bar-fill {
+      height:100%; width:100%;
+      background: linear-gradient(90deg,#2E7D32,#F9A825);
+      border-radius:2px;
+      box-shadow: 0 0 10px rgba(249,168,37,.5);
+      transition: width 1s linear;
+    }
+    .countdown-num {
+      font-size:1.8rem; font-weight:900; color:#F9A825;
+      line-height:1;
+      filter: drop-shadow(0 0 8px rgba(249,168,37,.5));
+    }
+
+    /* ── FASE 2: REVEAL ──────────────────────────────────────── */
+    #phase-reveal {
+      display: none;
+      animation: revealIn .6s ease both;
+    }
+    @keyframes revealIn {
+      from{opacity:0;transform:scale(.9)}
+      to{opacity:1;transform:scale(1)}
+    }
+
+    .reveal-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(249,168,37,.15);
+      border:1px solid rgba(249,168,37,.4);
+      color:#F9A825; padding:6px 18px; border-radius:30px;
+      font-size:.75rem; font-weight:800; margin-bottom:1.2rem;
+      letter-spacing:1px; text-transform:uppercase;
+    }
+    .reveal-badge .dot {
+      width:8px;height:8px;border-radius:50%;
+      background:#F9A825; animation:blink 1s infinite;
+    }
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+    .reveal-title {
+      font-size:clamp(1.3rem,3.5vw,2rem);
+      font-weight:900; color:white; margin-bottom:.6rem; line-height:1.3;
+    }
+    .reveal-title .gold {
+      background:linear-gradient(135deg,#F57F17,#F9A825,#FFD54F);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .reveal-desc {
+      color:rgba(255,255,255,.6); font-size:.85rem; line-height:1.85; margin-bottom:1.5rem;
+    }
+
+    /* Tombol masuk */
+    .btn-enter {
+      display:inline-flex; align-items:center; gap:10px;
+      background:linear-gradient(135deg,#F57F17,#F9A825);
+      color:#1B5E20; border:none; border-radius:50px;
+      padding:1rem 2.5rem; font-weight:900; font-size:1rem;
+      cursor:pointer; transition:all .3s;
+      box-shadow:0 8px 30px rgba(249,168,37,.45);
+      font-family:'Plus Jakarta Sans',sans-serif;
+      text-decoration:none; letter-spacing:.3px;
+    }
+    .btn-enter:hover {
+      transform:translateY(-5px) scale(1.04);
+      box-shadow:0 15px 45px rgba(249,168,37,.6);
+      color:#1B5E20;
+    }
+    .btn-enter i { font-size:1.2rem; }
+
+    .btn-skip {
+      display:inline-flex; align-items:center; gap:7px;
+      background:transparent; color:rgba(255,255,255,.5);
+      border:1px solid rgba(255,255,255,.15); border-radius:50px;
+      padding:.65rem 1.6rem; font-size:.82rem; font-weight:600;
+      cursor:pointer; transition:all .3s; margin-top:.8rem;
+      font-family:'Plus Jakarta Sans',sans-serif; text-decoration:none;
+    }
+    .btn-skip:hover { color:white; border-color:rgba(255,255,255,.4); transform:translateY(-3px); }
+
+    /* ── OVERLAY TRANSITION ──────────────────────────────────── */
+    #transition-overlay {
+      position:fixed; inset:0; z-index:999;
+      background:linear-gradient(135deg,#1B5E20,#2E7D32,#0D47A1);
+      transform:scaleY(0); transform-origin:bottom;
+      transition:transform .55s cubic-bezier(.76,0,.24,1);
+      pointer-events:none;
+    }
+    #transition-overlay.active { transform:scaleY(1); }
+
+    /* ── SCAN LINE EFFECT ────────────────────────────────────── */
+    .scanline {
+      position:fixed; inset:0; pointer-events:none; z-index:1;
+      background:repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background elements -->
+<div class="stars" id="stars"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<!-- Transition overlay -->
+<div id="transition-overlay"></div>
+
+<div class="content">
+
+  <!-- Angka 404 (tetap tampil di kedua fase) -->
+  <div class="num-404" id="the-404">404</div>
+
+  <!-- ═══ FASE 1: PRANK ERROR ═══════════════════════════════ -->
+  <div id="phase-error">
+    <i class="bi bi-exclamation-triangle-fill error-icon" style="color:#F9A825;"></i>
+    <h2 class="error-title">Oops! Halaman Tidak Ditemukan</h2>
+    <p class="error-desc">
+      Sepertinya terjadi kesalahan pada server.<br>
+      Kami sedang berusaha memperbaikinya...
+    </p>
+
+    <!-- Fake browser error log -->
+    <div class="fake-error-box">
+      <div class="err-line"><span class="err-code">ERR_CONNECTION_REFUSED</span></div>
+      <div class="err-line"><span style="color:rgba(255,180,0,.7);">⚠</span>&nbsp; Cannot GET /index.html — Status 404</div>
+      <div class="err-line"><span style="color:rgba(255,100,100,.5);">✕</span>&nbsp; Server tidak merespons di localhost:5000</div>
+      <div class="err-line" style="margin-top:.4rem;color:rgba(255,255,255,.2);">
+        Retry attempt: <span id="retry-count">1</span>/3...
+      </div>
+    </div>
+
+    <!-- Countdown bar -->
+    <div class="countdown-wrap">
+      <div class="countdown-label">MENCOBA MENGHUBUNGKAN KEMBALI...</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="pbar"></div>
+      </div>
+      <div class="countdown-num" id="cnum">5</div>
+    </div>
+  </div>
+
+  <!-- ═══ FASE 2: REVEAL KEREN ══════════════════════════════ -->
+  <div id="phase-reveal">
+    <div class="reveal-badge">
+      <span class="dot"></span>
+      April Fools! Website Berjalan Normal 🎉
+    </div>
+    <h2 class="reveal-title">
+      Selamat Datang di<br>
+      <span class="gold">PeTIK II Jombang!</span>
+    </h2>
+    <p class="reveal-desc">
+      Maaf udah nge-prank 😄<br>
+      Website kami <strong style="color:rgba(255,255,255,.9);">100% berjalan sempurna!</strong><br>
+      Klik tombol di bawah untuk masuk ke website kami.
+    </p>
+    <div>
+      <a href="/" class="btn-enter" id="btn-masuk">
+        <i class="bi bi-rocket-takeoff-fill"></i>
+        Masuk ke Website
+      </a>
+    </div>
+    <div>
+      <a href="/" class="btn-skip">
+        <i class="bi bi-arrow-right"></i> Langsung Masuk
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── GENERATE STARS ─────────────────────────────────────────────
+const starsEl = document.getElementById('stars');
+for(let i=0; i<130; i++){
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random()*3+.5;
+  s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}vh;left:${Math.random()*100}vw;--dur:${2+Math.random()*5}s;--d:${Math.random()*5}s;opacity:${Math.random()*.5+.1};`;
+  starsEl.appendChild(s);
+}
+
+// ── COUNTDOWN & TRANSITION ─────────────────────────────────────
+const pbar    = document.getElementById('pbar');
+const cnum    = document.getElementById('cnum');
+const retry   = document.getElementById('retry-count');
+const phErr   = document.getElementById('phase-error');
+const phRev   = document.getElementById('phase-reveal');
+const n404    = document.getElementById('the-404');
+
+let count     = 5;
+let retryNum  = 1;
+
+// Fake retry counter (lebih meyakinkan)
+const retryTimer = setInterval(()=>{
+  retryNum = Math.min(retryNum+1, 3);
+  if(retry) retry.textContent = retryNum;
+}, 1500);
+
+// Main countdown
+const timer = setInterval(()=>{
+  count--;
+  if(cnum) cnum.textContent = count;
+  // Shrink progress bar
+  if(pbar) pbar.style.width = (count/5*100) + '%';
+
+  if(count <= 0){
+    clearInterval(timer);
+    clearInterval(retryTimer);
+    triggerReveal();
+  }
+}, 1000);
+
+// ── TRIGGER REVEAL ─────────────────────────────────────────────
+function triggerReveal(){
+  // 404 berubah warna — dari merah error ke emas keren
+  n404.style.transition = 'all .6s ease';
+  n404.style.filter = 'drop-shadow(0 0 40px rgba(249,168,37,.8))';
+
+  // Glitch flash sesaat
+  n404.style.animation = 'none';
+  setTimeout(()=>{
+    // Flash efek
+    document.body.style.transition = 'background .2s';
+    document.body.style.background = '#0d2810';
+    setTimeout(()=>{ document.body.style.background = '#0a1628'; }, 150);
+    setTimeout(()=>{ document.body.style.background = '#0d2810'; }, 300);
+    setTimeout(()=>{ document.body.style.background = '#0a1628'; }, 450);
+
+    // Swap phase setelah flash
+    setTimeout(()=>{
+      phErr.style.transition = 'all .4s ease';
+      phErr.style.opacity = '0';
+      phErr.style.transform = 'translateY(-20px)';
+
+      setTimeout(()=>{
+        phErr.style.display = 'none';
+        phRev.style.display = 'block';
+        // Animasi 404 scale besar sebentar lalu normal
+        n404.style.transform = 'scale(1.15)';
+        setTimeout(()=>{ n404.style.transform = 'scale(1)'; }, 400);
+      }, 400);
+    }, 500);
+  }, 200);
+}
+
+// ── TOMBOL MASUK — transisi keren ─────────────────────────────
+document.querySelectorAll('a[href="/"]').forEach(btn=>{
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    const overlay = document.getElementById('transition-overlay');
+    overlay.classList.add('active');
+    setTimeout(()=>{ window.location.href = '/beranda'; }, 580);
+  });
+});
+</script>
+</body>
+</html>

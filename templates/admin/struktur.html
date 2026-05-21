@@ -1,0 +1,135 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Struktur Organisasi — Admin PeTIK{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+  <div>
+    <h4 class="fw-800 mb-1">Struktur Organisasi</h4>
+    <p style="color:var(--abu);font-size:.85rem;margin:0;">Kelola susunan pengurus & staf PeTIK II Jombang</p>
+  </div>
+  <a href="{{ url_for('admin_struktur_tambah') }}" class="btn-hijau">
+    <i class="bi bi-person-plus-fill"></i> Tambah Anggota
+  </a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="alert alert-{{ 'success' if cat=='success' else 'danger' }} alert-dismissible fade show rounded-3 mb-4" role="alert">
+    <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}-fill me-2"></i>{{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endwith %}
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  {% set total = struktur|length %}
+  {% set aktif = struktur|selectattr('is_active','equalto',1)|list|length %}
+  {% for label, val, icon, color in [
+    ('Total Anggota', total, 'bi-people-fill', '#2E7D32'),
+    ('Aktif', aktif, 'bi-person-check-fill', '#1565C0'),
+    ('Non-aktif', total-aktif, 'bi-person-dash-fill', '#E65100'),
+  ] %}
+  <div class="col-md-4">
+    <div class="admin-card p-3 d-flex align-items-center gap-3">
+      <div style="width:48px;height:48px;border-radius:12px;background:{{ color }}18;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:{{ color }};">
+        <i class="bi {{ icon }}"></i>
+      </div>
+      <div>
+        <div style="font-size:1.6rem;font-weight:900;color:{{ color }};">{{ val }}</div>
+        <div style="font-size:.75rem;color:var(--abu);font-weight:600;">{{ label }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Group by level -->
+{% set levels = {0:'🏛️ Pembina', 1:'👑 Pimpinan Utama', 2:'⭐ Jajaran Staf & Dosen'} %}
+{% for lvl_num, lvl_label in levels.items() %}
+{% set members = struktur|selectattr('level','equalto',lvl_num)|list %}
+{% if members %}
+<div class="admin-card mb-4">
+  <div class="admin-card-header">
+    <h5>{{ lvl_label }}</h5>
+    <span class="badge" style="background:rgba(46,125,50,.1);color:var(--hijau-tua);padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;">{{ members|length }} orang</span>
+  </div>
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" style="font-size:.85rem;">
+        <thead style="background:var(--bg-light);">
+          <tr>
+            <th style="padding:.75rem 1.2rem;font-weight:700;width:55px;">#</th>
+            <th style="padding:.75rem .8rem;">Foto</th>
+            <th style="padding:.75rem .8rem;">Nama & Jabatan</th>
+            <th style="padding:.75rem .8rem;">Bidang</th>
+            <th style="padding:.75rem .8rem;">Kontak</th>
+            <th style="padding:.75rem .8rem;">Urutan</th>
+            <th style="padding:.75rem .8rem;">Status</th>
+            <th style="padding:.75rem 1.2rem;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members|sort(attribute='urutan') %}
+          <tr>
+            <td style="padding:.75rem 1.2rem;color:var(--abu);">{{ loop.index }}</td>
+            <td style="padding:.75rem .8rem;">
+              {% if m.foto %}
+              <img src="{{ url_for('static', filename=m.foto) }}"
+                   style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--abu-mid);"
+                   onerror="this.src='';this.style.display='none';this.nextElementSibling.style.display='flex';">
+              {% endif %}
+              <div style="width:48px;height:48px;border-radius:50%;background:var(--hijau-terang);border:2px solid rgba(46,125,50,.2);display:{{ 'none' if m.foto else 'flex' }};align-items:center;justify-content:center;font-weight:900;font-size:.9rem;color:var(--hijau-tua);">
+                {{ m.nama[:2]|upper }}
+              </div>
+            </td>
+            <td style="padding:.75rem .8rem;">
+              <div style="font-weight:700;color:var(--teks-gelap);">{{ m.nama }}</div>
+              <div style="font-size:.75rem;color:var(--abu);">{{ m.jabatan }}</div>
+            </td>
+            <td style="padding:.75rem .8rem;">
+              <span style="background:var(--abu-terang);padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;color:var(--teks-medium);">{{ m.bidang or '—' }}</span>
+            </td>
+            <td style="padding:.75rem .8rem;">
+              {% if m.email %}<div style="font-size:.75rem;"><i class="bi bi-envelope me-1 text-muted"></i>{{ m.email }}</div>{% endif %}
+              {% if m.no_hp %}<div style="font-size:.75rem;"><i class="bi bi-whatsapp me-1 text-success"></i>{{ m.no_hp }}</div>{% endif %}
+              {% if not m.email and not m.no_hp %}<span style="color:var(--abu);font-size:.75rem;">—</span>{% endif %}
+            </td>
+            <td style="padding:.75rem .8rem;text-align:center;">
+              <span style="font-weight:700;color:var(--hijau-tua);">{{ m.urutan }}</span>
+            </td>
+            <td style="padding:.75rem .8rem;">
+              <form method="POST" action="{{ url_for('admin_struktur_toggle', id=m.id) }}" class="d-inline">
+                <button type="submit" class="btn btn-sm px-2 py-1 rounded-pill"
+                  style="font-size:.7rem;font-weight:700;border:none;cursor:pointer;
+                  background:{{ '#D1FAE5' if m.is_active else '#FEE2E2' }};
+                  color:{{ '#065F46' if m.is_active else '#991B1B' }};">
+                  {{ '✓ Aktif' if m.is_active else '✕ Nonaktif' }}
+                </button>
+              </form>
+            </td>
+            <td style="padding:.75rem 1.2rem;">
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('admin_struktur_edit', id=m.id) }}"
+                   class="btn btn-sm"
+                   style="background:rgba(21,101,192,.1);color:#1565C0;border:none;border-radius:8px;padding:5px 10px;font-size:.75rem;font-weight:700;">
+                  <i class="bi bi-pencil-fill"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin_struktur_hapus', id=m.id) }}"
+                      onsubmit="return confirm('Hapus {{ m.nama }}?')">
+                  <button type="submit" class="btn btn-sm"
+                    style="background:rgba(239,68,68,.1);color:#DC2626;border:none;border-radius:8px;padding:5px 10px;font-size:.75rem;font-weight:700;">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Cari - PeTIK II Jombang{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-3 fw-800">Pencarian</h1>
+    <p class="text-white-50 mb-0" style="font-size:.85rem;">Temukan informasi yang kamu butuhkan</p>
+  </div>
+</div>
+<section class="section-py">
+  <div class="container">
+    <!-- Search bar -->
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-7">
+        <div style="background:white;border-radius:24px;padding:2rem;box-shadow:0 12px 50px rgba(0,0,0,.1);">
+          <div class="input-group">
+            <span class="input-group-text" style="background:var(--hijau-terang);border-color:#e0e0e0;border-right:none;border-radius:14px 0 0 14px;"><i class="bi bi-search" style="color:var(--hijau);font-size:1.1rem;"></i></span>
+            <input type="text" id="globalSearch" class="form-control" placeholder="Cari berita, alumni, program..." autocomplete="off"
+              style="border-left:none;border-radius:0 14px 14px 0;font-size:1rem;padding:.85rem 1.2rem;"
+              value="{{ request.args.get('q','') }}">
+          </div>
+          <!-- Filter tabs -->
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            {% for f,label in [('all','Semua'),('berita','Berita'),('alumni','Alumni'),('program','Program')] %}
+            <button class="btn btn-sm rounded-pill {% if f=='all' %}btn-success{% else %}btn-outline-success{% endif %}" onclick="setFilter('{{ f }}')" id="filter-{{ f }}" style="font-size:.78rem;">{{ label }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="search-results">
+      <div class="text-center py-5" style="color:var(--abu);">
+        <i class="bi bi-search" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:.3;"></i>
+        <p>Ketik untuk mulai mencari...</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentFilter = 'all';
+let searchTimeout;
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('[id^="filter-"]').forEach(b => {
+    b.className = 'btn btn-sm rounded-pill btn-outline-success';
+  });
+  document.getElementById('filter-' + f).className = 'btn btn-sm rounded-pill btn-success';
+  doSearch();
+}
+
+function doSearch() {
+  const q = document.getElementById('globalSearch').value.trim();
+  const results = document.getElementById('search-results');
+
+  if (q.length < 2) {
+    results.innerHTML = `<div class="text-center py-5" style="color:var(--abu);"><i class="bi bi-search" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:.3;"></i><p>Ketik minimal 2 karakter...</p></div>`;
+    return;
+  }
+
+  // Show skeleton
+  results.innerHTML = Array(3).fill(`
+    <div class="d-flex gap-3 p-3 mb-2" style="background:white;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);">
+      <div class="skeleton-box" style="width:60px;height:60px;border-radius:10px;flex-shrink:0;"></div>
+      <div style="flex:1;"><div class="skeleton-text" style="width:60%;"></div><div class="skeleton-text" style="width:90%;"></div><div class="skeleton-text" style="width:40%;"></div></div>
+    </div>`).join('');
+
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    fetch(`/api/search?q=${encodeURIComponent(q)}&filter=${currentFilter}`)
+      .then(r => r.json())
+      .then(data => renderResults(data, q))
+      .catch(() => {
+        results.innerHTML = `<div class="alert alert-warning"><i class="bi bi-wifi-off me-2"></i>Gagal memuat hasil pencarian.</div>`;
+      });
+  }, 400);
+}
+
+function renderResults(data, q) {
+  const results = document.getElementById('search-results');
+  const total = (data.berita?.length||0) + (data.alumni?.length||0) + (data.program?.length||0);
+
+  if (!total) {
+    results.innerHTML = `
+      <div class="text-center py-5">
+        <i class="bi bi-emoji-frown" style="font-size:3.5rem;color:var(--abu);display:block;margin-bottom:1rem;opacity:.4;"></i>
+        <h6 style="color:var(--teks-medium);">Tidak ada hasil untuk "<strong>${q}</strong>"</h6>
+        <p style="font-size:.83rem;color:var(--abu);">Coba kata kunci yang berbeda atau periksa ejaan.</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap mt-3">
+          ${['pendaftaran','program','alumni','berita','faq'].map(s=>`<a href="/search?q=${s}" style="background:var(--abu-terang);padding:5px 14px;border-radius:20px;font-size:.78rem;color:var(--teks-medium);text-decoration:none;">${s}</a>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  let html = `<div style="font-size:.82rem;color:var(--abu);margin-bottom:1rem;"><strong style="color:var(--hijau-tua);">${total}</strong> hasil ditemukan untuk "<strong>${q}</strong>"</div>`;
+
+  // Berita results
+  if (data.berita?.length && (currentFilter==='all'||currentFilter==='berita')) {
+    html += `<div class="mb-4"><div style="font-size:.82rem;font-weight:700;color:var(--abu);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:2px solid var(--abu-terang)"><i class="bi bi-newspaper me-1 text-success"></i>Berita (${data.berita.length})</div>`;
+    data.berita.forEach(b => {
+      html += `
+        <a href="/berita/${b.slug}" class="text-decoration-none">
+          <div style="background:white;border-radius:14px;padding:1rem 1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:.6rem;transition:all .25s;border-left:4px solid var(--hijau);" onmouseover="this.style.transform='translateX(6px)';this.style.boxShadow='0 6px 24px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 12px rgba(0,0,0,.06)'">
+            <div style="font-size:.88rem;font-weight:700;color:var(--teks-gelap);margin-bottom:.3rem;">${highlightText(b.judul, q)}</div>
+            <div style="font-size:.76rem;color:var(--abu);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;">${b.ringkasan}</div>
+            <div style="font-size:.7rem;color:var(--hijau);margin-top:.4rem;"><i class="bi bi-tag me-1"></i>${b.kategori} • <i class="bi bi-eye ms-1 me-1"></i>${b.views} tayangan</div>
+          </div>
+        </a>`;
+    });
+    html += '</div>';
+  }
+
+  // Alumni results
+  if (data.alumni?.length && (currentFilter==='all'||currentFilter==='alumni')) {
+    html += `<div class="mb-4"><div style="font-size:.82rem;font-weight:700;color:var(--abu);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:2px solid var(--abu-terang)"><i class="bi bi-people me-1 text-primary"></i>Alumni (${data.alumni.length})</div>`;
+    html += '<div class="row g-3">';
+    data.alumni.forEach(a => {
+      html += `
+        <div class="col-md-6">
+          <div style="background:white;border-radius:14px;padding:1rem;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:center;gap:.8rem;">
+            <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--hijau),var(--biru));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.1rem;flex-shrink:0;">${(a.nama||'A')[0]}</div>
+            <div>
+              <div style="font-size:.88rem;font-weight:700;">${highlightText(a.nama,q)}</div>
+              <div style="font-size:.74rem;color:var(--abu);">${a.angkatan} • ${a.perusahaan||'—'}</div>
+              <div style="font-size:.72rem;color:var(--hijau);">${a.kota_kerja||''}</div>
+            </div>
+          </div>
+        </div>`;
+    });
+    html += '</div></div>';
+  }
+
+  // Program results
+  if (data.program?.length && (currentFilter==='all'||currentFilter==='program')) {
+    html += `<div class="mb-4"><div style="font-size:.82rem;font-weight:700;color:var(--abu);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:2px solid var(--abu-terang)"><i class="bi bi-code-square me-1 text-warning"></i>Program (${data.program.length})</div>`;
+    data.program.forEach(p => {
+      html += `
+        <a href="/program/${p.kode}" class="text-decoration-none">
+          <div style="background:white;border-radius:14px;padding:1rem 1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:.6rem;transition:all .25s;border-left:4px solid var(--emas);" onmouseover="this.style.transform='translateX(6px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:.9rem;font-weight:700;color:var(--teks-gelap);">${highlightText(p.nama,q)}</div>
+            <div style="font-size:.76rem;color:var(--abu);margin-top:.2rem;">${p.deskripsi?.substring(0,100)||''}...</div>
+          </div>
+        </a>`;
+    });
+    html += '</div>';
+  }
+
+  results.innerHTML = html;
+}
+
+function highlightText(text, q) {
+  if (!q || !text) return text;
+  const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(regex, '<mark style="background:var(--emas);padding:0 2px;border-radius:3px;">$1</mark>');
+}
+
+// Event listener
+document.getElementById('globalSearch').addEventListener('input', doSearch);
+
+// Auto-search jika ada query dari URL
+const urlQ = new URLSearchParams(window.location.search).get('q');
+if(urlQ) { document.getElementById('globalSearch').value = urlQ; doSearch(); }
+</script>
+{% endblock %}

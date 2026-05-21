@@ -1,0 +1,51 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Statistik{% endblock %}
+{% block page_title %}Pengaturan Statistik Website{% endblock %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+  <div class="col-lg-7">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h5><i class="bi bi-bar-chart-line me-2 text-success"></i>Update Statistik Beranda</h5>
+      </div>
+      <div class="admin-card-body">
+        <p style="font-size:0.85rem;color:var(--abu);margin-bottom:1.5rem;">
+          Data ini ditampilkan di halaman beranda sebagai pencapaian PeTIK II Jombang.
+        </p>
+        <form method="POST">
+          <div class="row g-4">
+            {% for s in statistik %}
+            <div class="col-md-6">
+              <label class="form-label fw-600" style="font-size:0.85rem;">
+                <i class="bi {{ s.icon }} me-1" style="color:var(--hijau);"></i>{{ s.label }}
+              </label>
+              <input type="text" name="{{ s.kunci }}" class="form-control" value="{{ s.nilai }}" placeholder="{{ s.label }}">
+              <small class="text-muted" style="font-size:0.72rem;">Kunci: <code>{{ s.kunci }}</code></small>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn-hijau mt-4 w-100 justify-content-center">
+            <i class="bi bi-check2-all"></i> Simpan Semua Perubahan
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="admin-card">
+      <div class="admin-card-header"><h5>Preview Statistik</h5></div>
+      <div class="admin-card-body">
+        {% for s in statistik %}
+        <div class="stat-admin-card hijau mb-3">
+          <div class="stat-admin-icon"><i class="bi {{ s.icon }}"></i></div>
+          <div>
+            <div class="value">{{ s.nilai }}</div>
+            <div class="label">{{ s.label }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

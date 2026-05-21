@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Galeri - PeTIK II Jombang{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Galeri</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Galeri</li>
+    </ol></nav>
+  </div>
+</div>
+<section class="section-py">
+  <div class="container">
+    <div class="d-flex gap-2 flex-wrap mb-4 reveal">
+      {% for k, label in [('','Semua'),('akademik','Akademik'),('asrama','Asrama'),('praktikum','Praktikum'),('event','Event'),('kunjungan','Kunjungan'),('wisuda','Wisuda')] %}
+      <a href="{{ url_for('galeri', kategori=k) }}" class="btn btn-sm rounded-pill {% if kategori_aktif==k %}btn-success{% else %}btn-outline-success{% endif %}" style="font-size:0.82rem;">{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% if galeri_list %}
+    <div class="row g-3">
+      {% for g in galeri_list %}
+      <div class="col-lg-3 col-md-4 col-6 reveal delay-{{ (loop.index % 4)+1 }}">
+        <div style="background:linear-gradient(135deg,var(--hijau),var(--biru-tua));border-radius:var(--radius-lg);aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;transition:all 0.3s;" onmouseover="this.querySelector('.galeri-overlay').style.opacity='1'" onmouseout="this.querySelector('.galeri-overlay').style.opacity='0'">
+          {% if g.file_path %}
+          <img src="{{ g.file_path }}" alt="{{ g.judul }}" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+          <i class="bi bi-image" style="font-size:3rem;color:rgba(255,255,255,0.4);"></i>
+          {% endif %}
+          <div class="galeri-overlay" style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:all 0.3s;padding:1rem;text-align:center;">
+            <i class="bi bi-zoom-in text-white fs-3 mb-1"></i>
+            <div style="font-size:0.78rem;color:white;font-weight:600;">{{ g.judul }}</div>
+            <span style="font-size:0.68rem;background:var(--emas);color:var(--hijau-tua);padding:2px 8px;border-radius:10px;margin-top:4px;">{{ g.kategori.title() }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-images" style="font-size:4rem;color:var(--abu);display:block;margin-bottom:1rem;"></i>
+      <p style="color:var(--abu);">Belum ada foto/video di galeri. Silakan tambahkan melalui panel admin.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

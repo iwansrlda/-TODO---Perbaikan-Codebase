@@ -1,0 +1,97 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Pendaftaran{% endblock %}
+{% block page_title %}Manajemen Pendaftaran{% endblock %}
+{% block content %}
+
+<div class="d-flex gap-2 flex-wrap mb-4">
+  {% for s, label in [('','Semua'),('pending','Pending'),('proses','Proses'),('diterima','Diterima'),('ditolak','Ditolak')] %}
+  <a href="{{ url_for('admin_pendaftaran', status=s) }}" class="btn btn-sm rounded-pill {% if status_filter==s %}btn-success{% else %}btn-outline-success{% endif %}" style="font-size:0.8rem;">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h5><i class="bi bi-person-lines-fill me-2 text-success"></i>Daftar Pendaftar ({{ pendaftaran_list|length }})</h5>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="table table-admin table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>No Daftar</th>
+          <th>Nama Lengkap</th>
+          <th>Program</th>
+          <th>No HP</th>
+          <th>Status</th>
+          <th>Tanggal Daftar</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pendaftaran_list %}
+        <tr>
+          <td style="color:var(--abu);font-size:0.78rem;">{{ loop.index }}</td>
+          <td><code style="font-size:0.75rem;color:var(--hijau-tua);">{{ p.no_daftar }}</code></td>
+          <td style="font-weight:600;">{{ p.nama_lengkap }}</td>
+          <td style="font-size:0.78rem;">{{ p.nama_program or '—' }}</td>
+          <td style="font-size:0.82rem;">{{ p.no_hp }}</td>
+          <td><span class="badge-{{ p.status }}">{{ p.status.title() }}</span></td>
+          <td style="font-size:0.78rem;color:var(--abu);">{{ p.created_at.strftime('%d/%m/%Y') if p.created_at else '—' }}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-success rounded-pill" style="font-size:0.72rem;" data-bs-toggle="modal" data-bs-target="#modalUpdate{{ p.id }}">
+              <i class="bi bi-pencil"></i> Update
+            </button>
+          </td>
+        </tr>
+
+        <!-- Modal Update Status -->
+        <div class="modal fade" id="modalUpdate{{ p.id }}" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:var(--radius-lg);border:none;">
+              <div class="modal-header" style="background:linear-gradient(135deg,var(--hijau),var(--biru));color:white;border-radius:var(--radius-lg) var(--radius-lg) 0 0;">
+                <h6 class="modal-title fw-700">Update Status — {{ p.nama_lengkap }}</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="{{ url_for('admin_update_pendaftaran', pid=p.id) }}">
+                <div class="modal-body p-4">
+                  <div class="mb-3">
+                    <label class="form-label fw-600" style="font-size:0.83rem;">No Daftar</label>
+                    <div style="font-size:0.88rem;font-weight:600;color:var(--hijau-tua);">{{ p.no_daftar }}</div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-600" style="font-size:0.83rem;">Status</label>
+                    <select name="status" class="form-select">
+                      {% for s in ['pending','proses','diterima','ditolak'] %}
+                      <option value="{{ s }}" {% if p.status==s %}selected{% endif %}>{{ s.title() }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-600" style="font-size:0.83rem;">Catatan Admin</label>
+                    <textarea name="catatan" class="form-control" rows="3" style="font-size:0.85rem;">{{ p.catatan_admin or '' }}</textarea>
+                  </div>
+                  <div style="background:var(--abu-terang);border-radius:10px;padding:1rem;font-size:0.82rem;">
+                    <div><strong>Nama:</strong> {{ p.nama_lengkap }}</div>
+                    <div><strong>Program:</strong> {{ p.nama_program or '—' }}</div>
+                    <div><strong>HP:</strong> {{ p.no_hp }}</div>
+                    <div><strong>Asal:</strong> {{ p.kota or '—' }}, {{ p.provinsi or '—' }}</div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Batal</button>
+                  <button type="submit" class="btn-hijau" style="font-size:0.83rem;padding:0.4rem 1.2rem;">
+                    <i class="bi bi-check2"></i> Simpan
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data pendaftaran.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

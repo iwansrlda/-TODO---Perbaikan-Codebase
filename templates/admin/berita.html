@@ -1,0 +1,51 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Berita{% endblock %}
+{% block page_title %}Manajemen Berita & Artikel{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div style="font-size:0.88rem;color:var(--abu);">Total: <strong style="color:var(--hijau-tua);">{{ berita_list|length }}</strong> artikel</div>
+  <a href="{{ url_for('admin_tambah_berita') }}" class="btn-hijau" style="font-size:0.83rem;padding:0.5rem 1.2rem;">
+    <i class="bi bi-plus-lg"></i> Tulis Berita Baru
+  </a>
+</div>
+
+<div class="admin-card">
+  <div style="overflow-x:auto;">
+    <table class="table table-admin table-hover mb-0">
+      <thead>
+        <tr><th>#</th><th>Judul</th><th>Kategori</th><th>Penulis</th><th>Status</th><th>Tayangan</th><th>Tanggal</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for b in berita_list %}
+        <tr>
+          <td style="color:var(--abu);font-size:0.78rem;">{{ loop.index }}</td>
+          <td style="font-weight:600;font-size:0.85rem;max-width:250px;"><div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">{{ b.judul }}</div></td>
+          <td><span class="badge rounded-pill" style="background:var(--hijau-terang);color:var(--hijau-tua);font-size:0.7rem;">{{ b.kategori.title() }}</span></td>
+          <td style="font-size:0.78rem;">{{ b.penulis or '—' }}</td>
+          <td>
+            {% if b.is_published %}
+            <span style="background:#E8F5E9;color:#2E7D32;font-size:0.7rem;padding:3px 8px;border-radius:10px;font-weight:600;">Tayang</span>
+            {% else %}
+            <span style="background:#FFEBEE;color:#C62828;font-size:0.7rem;padding:3px 8px;border-radius:10px;font-weight:600;">Draft</span>
+            {% endif %}
+          </td>
+          <td style="font-size:0.78rem;color:var(--abu);">{{ b.views }}</td>
+          <td style="font-size:0.78rem;color:var(--abu);">{{ b.created_at.strftime('%d/%m/%Y') if b.created_at else '—' }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('admin_edit_berita', bid=b.id) }}" class="btn btn-sm btn-outline-primary rounded-pill" style="font-size:0.72rem;"><i class="bi bi-pencil"></i></a>
+              <form method="POST" action="{{ url_for('admin_hapus_berita', bid=b.id) }}" onsubmit="return confirm('Hapus berita ini?')">
+                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" style="font-size:0.72rem;"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada berita.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

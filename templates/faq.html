@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}FAQ - PeTIK II Jombang{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Pertanyaan yang Sering Diajukan</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">FAQ</li>
+    </ol></nav>
+  </div>
+</div>
+
+<section class="section-py">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="section-header reveal">
+          <span class="badge-label">FAQ</span>
+          <h2>Semua <span>Jawaban Untukmu</span></h2>
+          <p>Kumpulan pertanyaan yang paling sering ditanyakan calon santri PeTIK II Jombang</p>
+          <div class="divider-emas"></div>
+        </div>
+
+        <!-- Filter Kategori -->
+        <div class="d-flex gap-2 flex-wrap justify-content-center mb-4 reveal">
+          {% for k, label in [('all','Semua'),('pendaftaran','Pendaftaran'),('program','Program'),('fasilitas','Fasilitas'),('karir','Karir')] %}
+          <button class="btn btn-sm rounded-pill {% if k=='all' %}btn-success active{% else %}btn-outline-success{% endif %}" data-filter="{{ k }}" style="font-size:.8rem;">{{ label }}</button>
+          {% endfor %}
+        </div>
+
+        <!-- FAQ List -->
+        <div class="faq-wrapper">
+          {% for f in faq_list %}
+          <div class="faq-item reveal delay-{{ (loop.index % 4)+1 }}" data-category="{{ f.kategori or 'lainnya' }}">
+            <div class="faq-question" onclick="toggleFaq(this.parentElement)">
+              <span>{{ f.pertanyaan }}</span>
+              <i class="bi bi-plus-lg faq-icon"></i>
+            </div>
+            <div class="faq-answer">
+              <p>{{ f.jawaban }}</p>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-question-circle" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:.3;"></i>
+            FAQ belum tersedia.
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Masih ada pertanyaan? -->
+        <div class="mt-5 reveal text-center" style="background:linear-gradient(135deg,var(--hijau-terang),var(--biru-terang));border-radius:var(--radius-xl);padding:2.5rem;">
+          <i class="bi bi-chat-heart" style="font-size:2.5rem;color:var(--hijau);display:block;margin-bottom:.8rem;"></i>
+          <h5 class="fw-800" style="color:var(--hijau-tua);">Masih Ada Pertanyaan?</h5>
+          <p style="font-size:.88rem;color:var(--abu);">Tim kami siap membantu Anda. Hubungi kami langsung via WhatsApp atau email.</p>
+          <div class="d-flex gap-3 justify-content-center flex-wrap mt-3">
+            <a href="https://wa.me/6281234567890" class="btn-hijau" style="font-size:.85rem;padding:.6rem 1.5rem;">
+              <i class="bi bi-whatsapp"></i> Chat WhatsApp
+            </a>
+            <a href="{{ url_for('kontak') }}" class="btn btn-outline-success rounded-pill" style="font-size:.85rem;">
+              <i class="bi bi-envelope me-1"></i> Kirim Email
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleFaq(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+// Filter FAQ
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active','btn-success'));
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.add('btn-outline-success'));
+    btn.classList.add('active','btn-success'); btn.classList.remove('btn-outline-success');
+    const cat = btn.dataset.filter;
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const show = cat==='all' || item.dataset.category===cat;
+      item.style.display = show ? '' : 'none';
+    });
+  });
+});
+</script>
+{% endblock %}

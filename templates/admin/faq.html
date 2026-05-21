@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}FAQ{% endblock %}
+{% block page_title %}Manajemen FAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div style="font-size:.88rem;color:var(--abu);">Total: <strong style="color:var(--hijau-tua);">{{ faq_list|length }}</strong> FAQ</div>
+  <button class="btn-hijau" style="font-size:.83rem;padding:.5rem 1.2rem;" data-bs-toggle="modal" data-bs-target="#modalTambahFaq">
+    <i class="bi bi-plus-lg"></i> Tambah FAQ
+  </button>
+</div>
+<div class="admin-card">
+  <div style="overflow-x:auto;">
+    <table class="table table-admin table-hover mb-0">
+      <thead><tr><th>#</th><th>Pertanyaan</th><th>Kategori</th><th>Urutan</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for f in faq_list %}
+        <tr>
+          <td style="color:var(--abu);font-size:.76rem;">{{ loop.index }}</td>
+          <td style="font-size:.84rem;max-width:400px;"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ f.pertanyaan }}</div></td>
+          <td><span class="badge rounded-pill" style="background:var(--hijau-terang);color:var(--hijau-tua);font-size:.7rem;">{{ f.kategori or '—' }}</span></td>
+          <td style="font-size:.78rem;">{{ f.urutan }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_hapus_faq', fid=f.id) }}" onsubmit="return confirm('Hapus FAQ ini?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" style="font-size:.72rem;"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada FAQ.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah -->
+<div class="modal fade" id="modalTambahFaq" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:var(--radius-lg);border:none;">
+      <div class="modal-header" style="background:var(--gradient-main);color:white;border-radius:var(--radius-lg) var(--radius-lg) 0 0;">
+        <h6 class="modal-title fw-700"><i class="bi bi-question-circle me-2"></i>Tambah FAQ</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_tambah_faq') }}">
+        <div class="modal-body p-4">
+          <div class="mb-3"><label class="form-label fw-600" style="font-size:.83rem;">Pertanyaan *</label><textarea name="pertanyaan" class="form-control" rows="2" required placeholder="Tulis pertanyaan..."></textarea></div>
+          <div class="mb-3"><label class="form-label fw-600" style="font-size:.83rem;">Jawaban *</label><textarea name="jawaban" class="form-control" rows="4" required placeholder="Tulis jawaban lengkap..."></textarea></div>
+          <div><label class="form-label fw-600" style="font-size:.83rem;">Kategori</label>
+            <select name="kategori" class="form-select">
+              {% for k in ['pendaftaran','program','fasilitas','karir','lainnya'] %}<option value="{{ k }}">{{ k.title() }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn-hijau" style="font-size:.83rem;padding:.5rem 1.5rem;"><i class="bi bi-check2"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

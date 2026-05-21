@@ -1,0 +1,154 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Edit Alumni — Admin PeTIK{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{{ url_for('admin_alumni') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+  <div>
+    <h4 class="fw-800 mb-0">Edit Data Alumni</h4>
+    <p style="color:var(--abu);font-size:.82rem;margin:0;">{{ alumni.nama }}</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h6 class="fw-800 mb-0"><i class="bi bi-person-fill me-2"></i>Informasi Alumni</h6>
+      </div>
+      <div class="admin-card-body p-4">
+        <form method="POST" action="{{ url_for('admin_edit_alumni', aid=alumni.id) }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Nama Lengkap *</label>
+              <input type="text" name="nama" class="form-control" value="{{ alumni.nama }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Angkatan</label>
+              <input type="text" name="angkatan" class="form-control" value="{{ alumni.angkatan or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Program</label>
+              <select name="program_id" class="form-select">
+                <option value="">— Pilih Program —</option>
+                {% for p in programs %}
+                <option value="{{ p.id }}" {% if alumni.program_id == p.id %}selected{% endif %}>{{ p.nama }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Tahun Lulus</label>
+              <input type="number" name="tahun_lulus" class="form-control" value="{{ alumni.tahun_lulus or '' }}" min="2018" max="2030">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Perusahaan</label>
+              <input type="text" name="perusahaan" class="form-control" value="{{ alumni.perusahaan or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Jabatan</label>
+              <input type="text" name="jabatan" class="form-control" value="{{ alumni.jabatan or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Kota Kerja</label>
+              <input type="text" name="kota_kerja" class="form-control" value="{{ alumni.kota_kerja or '' }}" placeholder="cth: Surabaya">
+              <div style="font-size:.68rem;color:var(--abu);margin-top:.25rem;"><i class="bi bi-info-circle me-1"></i>Kota ini yang dipakai untuk peta sebaran</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Provinsi</label>
+              <input type="text" name="provinsi_kerja" class="form-control" value="{{ alumni.provinsi_kerja or '' }}" placeholder="cth: Jawa Timur">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Status</label>
+              <select name="status_kerja" class="form-select">
+                {% for s in ['bekerja','wirausaha','kuliah','lainnya'] %}
+                <option value="{{ s }}" {% if alumni.status_kerja == s %}selected{% endif %}>
+                  {{ {'bekerja':'✅ Bekerja','wirausaha':'💼 Wirausaha','kuliah':'🎓 Kuliah','lainnya':'📌 Lainnya'}[s] }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="w-100 p-3 rounded-3" style="background:rgba(249,168,37,.08);border:1px solid rgba(249,168,37,.2);">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" {% if alumni.is_featured %}checked{% endif %}>
+                  <label class="form-check-label fw-700" for="isFeatured" style="font-size:.82rem;">
+                    <i class="bi bi-star-fill me-1" style="color:#F9A825;"></i>Featured di Beranda
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-700" style="font-size:.82rem;">Testimoni</label>
+              <textarea name="testimoni" class="form-control" rows="4" placeholder="Cerita alumni tentang pengalaman di PeTIK...">{{ alumni.testimoni or '' }}</textarea>
+            </div>
+          </div>
+          <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn-hijau px-5">
+              <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+            </button>
+            <a href="{{ url_for('admin_alumni') }}" class="btn btn-outline-secondary rounded-pill px-4">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar info -->
+  <div class="col-lg-4">
+    <div class="admin-card mb-3">
+      <div class="admin-card-header">
+        <h6 class="fw-800 mb-0"><i class="bi bi-map-fill me-2 text-success"></i>Posisi di Peta</h6>
+      </div>
+      <div id="edit-mini-map" style="height:180px;"></div>
+      <div style="padding:.8rem 1rem;font-size:.72rem;color:var(--abu);">
+        <i class="bi bi-info-circle me-1"></i>
+        Posisi marker ditentukan otomatis dari <strong>Kota Kerja</strong> yang diisi.
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h6 class="fw-800 mb-0"><i class="bi bi-clock-history me-2"></i>Info Data</h6>
+      </div>
+      <div style="padding:1rem;">
+        <div style="font-size:.78rem;color:var(--abu);margin-bottom:.5rem;">ID Alumni: <strong style="color:var(--teks-gelap);">#{{ alumni.id }}</strong></div>
+        <div style="font-size:.78rem;color:var(--abu);margin-bottom:.5rem;">Ditambahkan: <strong style="color:var(--teks-gelap);">{{ alumni.created_at.strftime('%d %b %Y') if alumni.created_at else '—' }}</strong></div>
+        <hr style="border-color:var(--abu-terang);">
+        <form method="POST" action="{{ url_for('admin_hapus_alumni', aid=alumni.id) }}"
+              onsubmit="return confirm('Yakin hapus alumni {{ alumni.nama }}? Data tidak bisa dikembalikan!')">
+          <button type="submit" class="btn btn-sm w-100"
+            style="background:rgba(239,68,68,.08);color:#DC2626;border:1px solid rgba(239,68,68,.2);border-radius:10px;font-weight:700;font-size:.78rem;padding:.5rem;">
+            <i class="bi bi-trash-fill me-1"></i>Hapus Alumni Ini
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const miniMap = L.map('edit-mini-map', {
+  center: [-7.5191, 112.2235], zoom: 8,
+  zoomControl: false, scrollWheelZoom: false, attributionControl: false
+});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  subdomains:'abcd', maxZoom:18
+}).addTo(miniMap);
+
+// Coba load posisi dari API
+fetch('/api/alumni_map').then(r=>r.json()).then(data=>{
+  const kota = '{{ alumni.kota_kerja or "" }}'.toLowerCase();
+  const found = data.find(d => d.kota && d.kota.toLowerCase().includes(kota) || kota.includes(d.kota?.toLowerCase()));
+  if (found) {
+    miniMap.setView([found.lat, found.lng], 9);
+    L.circleMarker([found.lat, found.lng], {
+      radius:14, fillColor:'#2E7D32', color:'white', weight:2, fillOpacity:.85
+    }).addTo(miniMap).bindTooltip('{{ alumni.nama }}').openTooltip();
+  }
+}).catch(()=>{});
+</script>
+{% endblock %}

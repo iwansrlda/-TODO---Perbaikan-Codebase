@@ -1,0 +1,233 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Alumni — Admin PeTIK{% endblock %}
+{% block content %}
+
+<!-- Header + Tabs -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+  <div>
+    <h4 class="fw-800 mb-1">Manajemen Alumni</h4>
+    <p style="color:var(--abu);font-size:.85rem;margin:0;">
+      Total <strong style="color:var(--hijau-tua);">{{ alumni_list|length }}</strong> alumni terdaftar
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/alumni/peta" target="_blank" class="btn btn-outline-success rounded-pill px-3"
+       style="font-size:.82rem;font-weight:700;">
+      <i class="bi bi-map-fill me-1"></i> Lihat Peta
+    </a>
+    <button class="btn-hijau" data-bs-toggle="modal" data-bs-target="#modalTambahAlumni">
+      <i class="bi bi-person-plus-fill"></i> Tambah Alumni
+    </button>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="alert alert-{{ 'success' if cat=='success' else 'danger' }} alert-dismissible fade show rounded-3 mb-3">
+    <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}-fill me-2"></i>{{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endwith %}
+
+<!-- Mini peta preview -->
+<div class="admin-card mb-4">
+  <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--abu-terang);display:flex;align-items:center;justify-content:space-between;">
+    <h6 class="fw-800 mb-0" style="font-size:.88rem;"><i class="bi bi-map-fill me-2 text-success"></i>Peta Sebaran Alumni (Preview)</h6>
+    <a href="/alumni/peta" target="_blank" style="font-size:.75rem;font-weight:700;color:var(--hijau);">
+      Buka Peta Penuh <i class="bi bi-arrow-up-right-circle-fill ms-1"></i>
+    </a>
+  </div>
+  <div id="admin-mini-map" style="height:240px;"></div>
+</div>
+
+<!-- Tabel alumni -->
+<div class="admin-card">
+  <div style="padding:1rem 1.2rem;border-bottom:1px solid var(--abu-terang);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+    <h6 class="fw-800 mb-0" style="font-size:.88rem;"><i class="bi bi-table me-2"></i>Daftar Alumni</h6>
+    <input type="text" id="alumni-search" placeholder="🔍 Cari nama, kota, perusahaan..."
+      class="form-control" style="width:260px;font-size:.8rem;">
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="table table-admin table-hover mb-0" id="alumni-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nama</th>
+          <th>Angkatan</th>
+          <th>Program</th>
+          <th>Perusahaan / Jabatan</th>
+          <th>Kota</th>
+          <th>Status</th>
+          <th>Featured</th>
+          <th style="width:100px;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alumni_list %}
+        <tr class="alumni-row">
+          <td style="color:var(--abu);font-size:.75rem;">{{ loop.index }}</td>
+          <td style="font-weight:700;font-size:.83rem;">{{ a.nama }}</td>
+          <td style="font-size:.75rem;color:var(--abu);">{{ a.angkatan or '—' }}</td>
+          <td style="font-size:.75rem;">{{ a.nama_program or '—' }}</td>
+          <td>
+            <div style="font-size:.8rem;font-weight:600;">{{ a.perusahaan or '—' }}</div>
+            <div style="font-size:.7rem;color:var(--abu);">{{ a.jabatan or '' }}</div>
+          </td>
+          <td style="font-size:.75rem;">{{ a.kota_kerja or '—' }}</td>
+          <td>
+            {% set sc = {'bekerja':'#2E7D32','wirausaha':'#E65100','kuliah':'#1565C0'} %}
+            <span style="font-size:.68rem;font-weight:700;padding:2px 10px;border-radius:20px;background:{{ sc.get(a.status_kerja,'#6B7280') }}18;color:{{ sc.get(a.status_kerja,'#6B7280') }};">
+              {{ a.status_kerja.title() if a.status_kerja else '—' }}
+            </span>
+          </td>
+          <td class="text-center">
+            {% if a.is_featured %}
+            <i class="bi bi-star-fill" style="color:#F9A825;"></i>
+            {% else %}
+            <i class="bi bi-star" style="color:var(--abu);"></i>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('admin_edit_alumni', aid=a.id) }}"
+                 class="btn btn-sm" title="Edit"
+                 style="background:rgba(21,101,192,.1);color:#1565C0;border:none;border-radius:8px;padding:.3rem .6rem;">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <form method="POST" action="{{ url_for('admin_hapus_alumni', aid=a.id) }}"
+                    onsubmit="return confirm('Hapus alumni {{ a.nama }}?')">
+                <button type="submit" class="btn btn-sm"
+                  style="background:rgba(239,68,68,.1);color:#DC2626;border:none;border-radius:8px;padding:.3rem .6rem;">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center py-4" style="color:var(--abu);">Belum ada data alumni.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah -->
+<div class="modal fade" id="modalTambahAlumni" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius:20px;border:none;">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--hijau),var(--biru));color:white;border-radius:20px 20px 0 0;">
+        <h5 class="modal-title fw-800"><i class="bi bi-person-plus-fill me-2"></i>Tambah Data Alumni</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_tambah_alumni') }}">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Nama Lengkap *</label>
+              <input type="text" name="nama" class="form-control" required placeholder="cth: Ahmad Fauzi Hamdani">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Angkatan</label>
+              <input type="text" name="angkatan" class="form-control" placeholder="cth: Angkatan 10">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Program</label>
+              <select name="program_id" class="form-select">
+                <option value="">— Pilih Program —</option>
+                {% for p in programs %}<option value="{{ p.id }}">{{ p.nama }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Tahun Lulus</label>
+              <input type="number" name="tahun_lulus" class="form-control" min="2018" max="2030" placeholder="2024">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Perusahaan / Tempat Kerja</label>
+              <input type="text" name="perusahaan" class="form-control" placeholder="cth: PT Telkom Indonesia">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Jabatan</label>
+              <input type="text" name="jabatan" class="form-control" placeholder="cth: Network Engineer">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Kota Kerja</label>
+              <input type="text" name="kota_kerja" class="form-control" placeholder="cth: Surabaya">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Provinsi</label>
+              <input type="text" name="provinsi_kerja" class="form-control" placeholder="cth: Jawa Timur">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-700" style="font-size:.82rem;">Status</label>
+              <select name="status_kerja" class="form-select">
+                <option value="bekerja">✅ Bekerja</option>
+                <option value="wirausaha">💼 Wirausaha</option>
+                <option value="kuliah">🎓 Kuliah</option>
+                <option value="lainnya">📌 Lainnya</option>
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="w-100 p-3 rounded-3" style="background:rgba(249,168,37,.08);border:1px solid rgba(249,168,37,.2);">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured">
+                  <label class="form-check-label fw-700" for="isFeatured" style="font-size:.82rem;">
+                    <i class="bi bi-star-fill me-1" style="color:#F9A825;"></i> Tampilkan di Beranda
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-700" style="font-size:.82rem;">Testimoni</label>
+              <textarea name="testimoni" class="form-control" rows="3" placeholder="Cerita singkat dari alumni tentang pengalaman di PeTIK..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--abu-terang);">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn-hijau px-5"><i class="bi bi-check2-circle"></i> Simpan Alumni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Mini map
+const miniMap = L.map('admin-mini-map', {
+  center: [-2.5, 118.0], zoom: 4,
+  zoomControl: false, scrollWheelZoom: false, dragging: false, attributionControl: false
+});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  subdomains: 'abcd', maxZoom: 18
+}).addTo(miniMap);
+
+// PeTIK marker
+L.marker([-7.5191, 112.2235], {icon: L.divIcon({
+  html: `<div style="width:20px;height:20px;background:#F9A825;border:2px solid #1B5E20;border-radius:50%;box-shadow:0 0 0 3px rgba(249,168,37,.3);"></div>`,
+  iconSize:[20,20], iconAnchor:[10,10], className:''
+})}).addTo(miniMap).bindTooltip('PeTIK II Jombang');
+
+fetch('/api/alumni_map').then(r=>r.json()).then(data => {
+  data.forEach(d => {
+    const clr = d.total > 30 ? '#2E7D32' : d.total > 10 ? '#1565C0' : '#F57F17';
+    const r = Math.max(10, Math.min(20, 8 + d.total*.1));
+    L.circleMarker([d.lat, d.lng], {
+      radius: r, fillColor: clr, color: 'white',
+      weight: 2, opacity: 1, fillOpacity: .8
+    }).addTo(miniMap).bindTooltip(`${d.kota}: ${d.total} alumni`);
+  });
+}).catch(()=>{});
+
+// Search filter
+document.getElementById('alumni-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.alumni-row').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Halaman Tidak Ditemukan | PeTIK II Jombang</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hijau:#2E7D32; --emas:#F9A825; --biru:#1565C0;
+      --hijau-terang:#E8F5E9;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Poppins',sans-serif;
+      background:#0a1628;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* Animated star field */
+    .stars { position:fixed; inset:0; pointer-events:none; }
+    .star {
+      position:absolute; border-radius:50%;
+      background:white; animation:twinkle var(--dur, 3s) ease-in-out infinite;
+      animation-delay:var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%,100% { opacity:.2; transform:scale(1); }
+      50% { opacity:1; transform:scale(1.5); }
+    }
+
+    /* Floating blobs */
+    .blob { position:fixed; border-radius:50%; filter:blur(80px); opacity:.15; pointer-events:none; animation:blobFloat 8s ease-in-out infinite; }
+    .blob-1 { width:500px; height:500px; background:var(--hijau); top:-150px; left:-150px; }
+    .blob-2 { width:400px; height:400px; background:var(--biru); bottom:-100px; right:-100px; animation-delay:-4s; }
+    .blob-3 { width:300px; height:300px; background:var(--emas); top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:-2s; }
+    @keyframes blobFloat { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-30px)} }
+
+    /* Main content */
+    .content {
+      text-align:center;
+      position:relative;
+      z-index:10;
+      padding:2rem;
+      max-width:650px;
+    }
+
+    /* Big 404 glitch text */
+    .num-404 {
+      font-size:clamp(8rem, 22vw, 16rem);
+      font-weight:900;
+      line-height:1;
+      background: linear-gradient(135deg, #43A047, #F9A825, #1565C0, #43A047);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 4s ease infinite;
+      position:relative;
+      letter-spacing:-8px;
+    }
+    .num-404::before {
+      content: '404';
+      position:absolute;
+      inset:0;
+      background: linear-gradient(135deg, #F9A825, #43A047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(40px);
+      opacity:.4;
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    @keyframes gradientShift {
+      0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+    }
+    @keyframes glowPulse {
+      0%,100%{opacity:.3; transform:scale(1)} 50%{opacity:.6; transform:scale(1.05)}
+    }
+
+    /* Floating astronaut icon */
+    .astronaut {
+      font-size:5rem;
+      display:block;
+      animation:float 4s ease-in-out infinite;
+      margin-bottom:.5rem;
+      filter:drop-shadow(0 0 30px rgba(249,168,37,.4));
+    }
+    @keyframes float {
+      0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-20px) rotate(5deg)}
+    }
+
+    h2 {
+      font-size:1.6rem;
+      font-weight:800;
+      color:white;
+      margin-bottom:.6rem;
+    }
+    p {
+      color:rgba(255,255,255,.6);
+      font-size:.95rem;
+      line-height:1.8;
+      margin-bottom:2rem;
+    }
+
+    .btn-home {
+      display:inline-flex; align-items:center; gap:10px;
+      background: linear-gradient(135deg, #2E7D32, #43A047);
+      color:white; text-decoration:none; border:none;
+      padding:.85rem 2.2rem; border-radius:50px;
+      font-weight:700; font-size:.95rem;
+      box-shadow: 0 8px 30px rgba(46,125,50,.5);
+      transition:all .3s; cursor:pointer;
+      margin:.4rem;
+    }
+    .btn-home:hover { transform:translateY(-5px) scale(1.05); box-shadow:0 15px 40px rgba(46,125,50,.6); color:white; }
+
+    .btn-back {
+      display:inline-flex; align-items:center; gap:10px;
+      background:transparent;
+      color:rgba(255,255,255,.7);
+      border:2px solid rgba(255,255,255,.25);
+      padding:.82rem 2rem; border-radius:50px;
+      font-weight:600; font-size:.95rem; text-decoration:none;
+      transition:all .3s; cursor:pointer;
+      margin:.4rem;
+    }
+    .btn-back:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.5); color:white; transform:translateY(-4px); }
+
+    /* Quick links */
+    .quick-links {
+      display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center;
+      margin-top:2rem;
+    }
+    .quick-link {
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+      color:rgba(255,255,255,.7);
+      padding:.4rem 1rem; border-radius:25px;
+      font-size:.78rem; font-weight:500;
+      text-decoration:none;
+      transition:all .25s; backdrop-filter:blur(8px);
+    }
+    .quick-link:hover { background:rgba(249,168,37,.2); border-color:rgba(249,168,37,.4); color:var(--emas); transform:translateY(-3px); }
+
+    /* Search bar */
+    .search-wrap {
+      display:flex; gap:8px; justify-content:center;
+      margin:1.5rem 0;
+    }
+    .search-wrap input {
+      background:rgba(255,255,255,.1);
+      border:1.5px solid rgba(255,255,255,.2);
+      border-radius:30px; color:white;
+      padding:.65rem 1.4rem; font-size:.88rem;
+      font-family:inherit; width:260px;
+      backdrop-filter:blur(8px);
+      outline:none; transition:all .3s;
+    }
+    .search-wrap input::placeholder { color:rgba(255,255,255,.4); }
+    .search-wrap input:focus { border-color:var(--emas); background:rgba(249,168,37,.08); }
+    .search-wrap button {
+      background:var(--emas); border:none; border-radius:30px;
+      padding:.65rem 1.4rem; color:#1B5E20;
+      font-weight:700; font-size:.88rem; cursor:pointer;
+      transition:all .3s;
+    }
+    .search-wrap button:hover { transform:scale(1.05); box-shadow:0 4px 15px rgba(249,168,37,.4); }
+
+    /* Counter */
+    .redirect-bar {
+      margin-top:2.5rem;
+      font-size:.78rem;
+      color:rgba(255,255,255,.35);
+    }
+    .redirect-count { color:var(--emas); font-weight:700; }
+
+    /* Glitch effect on hover */
+    .num-404:hover {
+      animation: gradientShift 1s ease infinite, glitch .3s steps(1) infinite;
+    }
+    @keyframes glitch {
+      0%,100% { clip-path:none; transform:none; }
+      20% { clip-path:inset(20% 0 60% 0); transform:translate(-4px,0); }
+      40% { clip-path:inset(60% 0 10% 0); transform:translate(4px,0); }
+      60% { clip-path:inset(40% 0 30% 0); transform:translate(-2px,0); }
+      80% { clip-path:inset(10% 0 80% 0); transform:translate(2px,0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Star field -->
+<div class="stars" id="stars"></div>
+
+<!-- Blobs -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="content">
+  <i class="bi bi-rocket-takeoff-fill astronaut"></i>
+  <div class="num-404">404</div>
+  <h2>Oops! Halaman Tidak Ditemukan</h2>
+  <p>
+    Sepertinya halaman yang kamu cari sudah pindah ke angkasa luar.<br>
+    Jangan khawatir, kami akan membantumu kembali ke bumi! 🌍
+  </p>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Cari halaman... (mis: pendaftaran)" autocomplete="off">
+    <button onclick="doSearch()"><i class="bi bi-search"></i></button>
+  </div>
+
+  <!-- Buttons -->
+  <div>
+    <a href="/" class="btn-home"><i class="bi bi-house-fill"></i> Kembali ke Beranda</a>
+    <button onclick="history.back()" class="btn-back"><i class="bi bi-arrow-left"></i> Halaman Sebelumnya</button>
+  </div>
+
+  <!-- Quick links -->
+  <div class="quick-links">
+    {% for href, label, icon in [
+      ('/pendaftaran','Pendaftaran','bi-pencil-square'),
+      ('/program','Program IT','bi-code-square'),
+      ('/alumni','Alumni','bi-people-fill'),
+      ('/cek-status','Cek Status','bi-search'),
+      ('/berita','Berita','bi-newspaper'),
+      ('/kontak','Kontak','bi-telephone-fill'),
+      ('/faq','FAQ','bi-question-circle'),
+      ('/galeri','Galeri','bi-images'),
+    ] %}
+    <a href="{{ href }}" class="quick-link"><i class="bi {{ icon }} me-1"></i>{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <!-- Auto redirect countdown -->
+  <div class="redirect-bar">
+    <div style="margin-bottom:.5rem;">
+      Otomatis kembali ke beranda dalam <span class="redirect-count" id="countdown">5</span> detik
+    </div>
+    <!-- Progress bar -->
+    <div style="width:220px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin:0 auto;overflow:hidden;">
+      <div id="redirect-progress" style="height:100%;background:linear-gradient(90deg,#2E7D32,#F9A825);border-radius:2px;width:100%;transition:width 1s linear;box-shadow:0 0 8px rgba(249,168,37,.5);"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Generate stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 3 + 1;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*100}vh; left:${Math.random()*100}vw;
+    --dur:${2+Math.random()*4}s; --delay:${Math.random()*4}s;
+    opacity:${Math.random()*.6+.1};
+  `;
+  starsEl.appendChild(s);
+}
+
+// Countdown redirect — 5 detik
+let count = 5;
+const countEl = document.getElementById('countdown');
+const progressBar = document.getElementById('redirect-progress');
+const totalCount = 5;
+
+const timer = setInterval(() => {
+  count--;
+  if (countEl) countEl.textContent = count;
+  // Animate progress bar shrinking
+  if (progressBar) {
+    const pct = (count / totalCount) * 100;
+    progressBar.style.width = pct + '%';
+  }
+  if (count <= 0) {
+    clearInterval(timer);
+    // Fade out page sebelum redirect
+    document.body.style.transition = 'opacity .4s ease';
+    document.body.style.opacity = '0';
+    setTimeout(() => window.location.href = '/', 400);
+  }
+}, 1000);
+
+// Search
+const pages = {
+  'pendaftaran':'/pendaftaran','daftar':'/pendaftaran','registrasi':'/pendaftaran',
+  'program':'/program','jurusan':'/program','tkj':'/program/TJK','jaringan':'/program/TJK',
+  'sysadmin':'/program/SYSAD','server':'/program/SYSAD','web':'/program/WEBDEV','webdev':'/program/WEBDEV',
+  'alumni':'/alumni','lulusan':'/alumni','lowongan':'/alumni',
+  'berita':'/berita','artikel':'/berita','news':'/berita',
+  'galeri':'/galeri','foto':'/galeri','gallery':'/galeri',
+  'kontak':'/kontak','contact':'/kontak','telepon':'/kontak',
+  'faq':'/faq','tanya':'/faq','pertanyaan':'/faq',
+  'status':'/cek-status','cek':'/cek-status','seleksi':'/cek-status',
+  'admin':'/admin','dashboard':'/admin',
+  'tentang':'/tentang','sejarah':'/tentang','visi':'/tentang',
+};
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  for (const [key, url] of Object.entries(pages)) {
+    if (q.includes(key)) { window.location.href = url; return; }
+  }
+  window.location.href = '/?q=' + encodeURIComponent(q);
+}
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+// Stop redirect on user interaction
+function stopRedirect() {
+  clearInterval(timer);
+  if (progressBar) {
+    progressBar.style.background = 'rgba(255,255,255,.2)';
+    progressBar.style.transition = 'background .3s';
+  }
+  const bar = document.querySelector('.redirect-bar');
+  if (bar) bar.style.opacity = '.3';
+}
+document.querySelectorAll('a,button,input').forEach(el => {
+  el.addEventListener('click', stopRedirect);
+  el.addEventListener('focus', stopRedirect);
+});
+document.getElementById('searchInput')?.addEventListener('keydown', stopRedirect);
+</script>
+</body>
+</html>

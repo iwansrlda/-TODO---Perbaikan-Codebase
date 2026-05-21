@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PeTIK II Jombang — Pesantren IT Naungan YBM PLN{% endblock %}</title>
+  <meta name="description" content="PeTIK II Jombang — Lembaga Kursus IT berbasis Pesantren beasiswa penuh naungan YBM PLN. Cetak santri IT profesional dan berakhlak mulia.">
+  <meta name="keywords" content="PeTIK Jombang, pesantren IT, kursus IT gratis, beasiswa YBM PLN, teknik jaringan, web development, Jombang">
+  <meta name="author" content="PeTIK II Jombang">
+  <!-- PWA -->
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#2E7D32">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PeTIK">
+  <link rel="apple-touch-icon" href="/static/img/logo-petik-bulat.png">
+  <link rel="icon" type="image/png" href="/static/img/logo-petik-bulat.png">
+  <meta property="og:title" content="PeTIK II Jombang — Pesantren Teknologi Informasi">
+  <meta property="og:description" content="Pendidikan IT intensif berbasis pesantren, beasiswa penuh dari YBM PLN. 89% alumni terserap industri.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#2E7D32">
+  <!-- PWA -->
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon-192.png') }}">
+  <!-- Styles -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}?v=1772375416" rel="stylesheet">
+  <style>
+  /* ── PAGE TRANSITION ──────────────────────────────────────── */
+  #page-transition {
+    position: fixed; inset: 0; z-index: 99999;
+    pointer-events: none;
+    display: flex; flex-direction: column;
+  }
+  .pt-bar {
+    position: absolute; top: 0; left: 0;
+    width: 0%; height: 3px;
+    background: linear-gradient(90deg, var(--hijau,#2E7D32), var(--emas,#F9A825), var(--hijau,#2E7D32));
+    background-size: 200% 100%;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 12px rgba(249,168,37,.6);
+  }
+  #page-transition.loading .pt-bar {
+    width: 80%;
+    animation: barShimmer 1s linear infinite;
+  }
+  #page-transition.complete .pt-bar {
+    width: 100%;
+    transition: width .15s ease;
+  }
+  @keyframes barShimmer {
+    0%   { background-position: 0% 0%; }
+    100% { background-position: -200% 0%; }
+  }
+
+  /* ── FADE IN setiap halaman ──── */
+  .page-fade {
+    animation: pageFadeIn .4s cubic-bezier(.4,0,.2,1) both;
+  }
+  @keyframes pageFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+  </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<!-- Scroll Progress -->
+<div id="scroll-progress"></div>
+
+<!-- Page Loader -->
+<div class="page-loader" id="page-loader">
+  <div style="width:90px;height:90px;background:white;border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.3);animation:logoPulseText 1.5s ease-in-out infinite;"><img src="{{ url_for('static', filename='img/logo-petik.jpeg') }}" alt="PeTIK" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.innerHTML='<span style=font-weight:900;color:#2E7D32;font-size:1.4rem;>PT</span>'"></div>
+  <div class="loader-text">Pesantren Teknologi Informasi & Komunikasi II Jombang</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('beranda') }}">
+      <div style="width:44px;height:44px;background:white;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.2);flex-shrink:0;">
+        <img src="{{ url_for('static', filename='img/logo-petik.jpeg') }}"
+             alt="Logo PeTIK Jombang"
+             style="width:100%;height:100%;object-fit:contain;"
+             onerror="this.parentElement.style.background='linear-gradient(135deg,#F9A825,#F57F17)';this.parentElement.innerHTML='<span style=font-weight:900;color:#1B5E20;font-size:.85rem;>PT</span>'">
+      </div>
+      <div class="brand-text">
+        <h6>PeTIK II Jombang</h6>
+        <small>Naungan YBM PLN</small>
+      </div>
+    </a>
+    <div class="d-flex align-items-center gap-2 d-lg-none">
+      <button class="btn-dark-toggle" id="dark-mode-toggle" title="Toggle Dark Mode"><i class="bi bi-moon-stars-fill dm-icon"></i></button>
+      <button class="btn border-0 text-white p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"><i class="bi bi-list fs-4"></i></button>
+    </div>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link {% if active_page=='beranda' %}active{% endif %}" href="{{ url_for('beranda') }}">Beranda</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if active_page=='tentang' %}active{% endif %}" href="#" data-bs-toggle="dropdown">Tentang</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('tentang') }}#sejarah"><i class="bi bi-clock-history me-2 text-success"></i>Sejarah PeTIK</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('tentang') }}#visi-misi"><i class="bi bi-bullseye me-2 text-success"></i>Visi & Misi</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('tentang') }}#struktur"><i class="bi bi-diagram-3 me-2 text-success"></i>Struktur Organisasi</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if active_page=='program' %}active{% endif %}" href="#" data-bs-toggle="dropdown">Program</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('program_detail', kode='TJK') }}"><i class="bi bi-hdd-network me-2 text-success"></i>Teknik Jaringan</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('program_detail', kode='SYSAD') }}"><i class="bi bi-server me-2 text-success"></i>System Administrator</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('program_detail', kode='WEBDEV') }}"><i class="bi bi-code-slash me-2 text-success"></i>Web Development</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('program_detail', kode='SOFT') }}"><i class="bi bi-stars me-2 text-success"></i>Softskill & Pesantren</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link {% if active_page=='kegiatan' %}active{% endif %}" href="{{ url_for('kegiatan') }}">Kegiatan</a></li>
+        <li class="nav-item"><a class="nav-link {% if active_page=='alumni' %}active{% endif %}" href="{{ url_for('alumni') }}">Alumni</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if active_page in ['berita','pendaftaran','search'] %}active{% endif %}" href="#" data-bs-toggle="dropdown">Lainnya</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('berita') }}"><i class="bi bi-newspaper me-2 text-success"></i>Berita</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('galeri') }}"><i class="bi bi-images me-2 text-success"></i>Galeri</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('peta_alumni') }}"><i class="bi bi-map me-2 text-success"></i>Peta Alumni</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('faq') }}"><i class="bi bi-question-circle me-2 text-success"></i>FAQ</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('search') }}"><i class="bi bi-search me-2 text-warning"></i>Pencarian</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('cek_status') }}"><i class="bi bi-clock-history me-2 text-warning"></i>Cek Status Daftar</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('kontak') }}"><i class="bi bi-telephone me-2 text-success"></i>Kontak</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="{{ url_for('search') }}" class="btn-dark-toggle d-none d-lg-flex" title="Cari"><i class="bi bi-search"></i></a>
+        <button class="btn-icon-nav d-none d-lg-flex" id="dark-mode-toggle-desk" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <i class="bi bi-moon-stars-fill dm-icon"></i>
+        </button>
+        <a href="{{ url_for('admin_login') }}" class="nav-link text-white d-none d-lg-block" style="font-size:.78rem;opacity:.7;"><i class="bi bi-lock me-1"></i>Admin</a>
+        <a href="{{ url_for('pendaftaran') }}" class="btn-daftar-nav"><i class="bi bi-pencil-square me-1"></i>Daftar Gratis</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="container mt-3">
+  {% for category, message in messages %}
+  <div class="alert alert-{{ 'success' if category=='success' else 'warning' if category=='warning' else 'danger' if category=='danger' else 'info' }} alert-dismissible fade show auto-hide">
+    <i class="bi bi-{{ 'check-circle' if category=='success' else 'exclamation-triangle' if category=='warning' else 'x-circle' if category=='danger' else 'info-circle' }} me-2"></i>
+    {{ message|safe }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:52px;height:52px;background:white;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.2);flex-shrink:0;"><img src="{{ url_for('static', filename='img/logo-petik.jpeg') }}" alt="Logo PeTIK" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.style.background='linear-gradient(135deg,#F9A825,#F57F17)';this.parentElement.innerHTML='<span style=font-weight:900;color:#1B5E20;>PT</span>'"></div>
+          <div><h6 class="text-white fw-800 mb-0" style="font-size:1rem;">PeTIK II Jombang</h6><small style="color:rgba(255,255,255,.55);font-size:.7rem;">Pesantren Teknologi Informasi & Komunikasi</small></div>
+        </div>
+        <p>Lembaga pendidikan non-formal berbasis pesantren di bidang TIK. Beasiswa penuh didukung Yayasan Baitul Maal PLN (YBM PLN).</p>
+        <div class="footer-socials">
+          <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" title="YouTube"><i class="bi bi-youtube"></i></a>
+          <script>
+/* ── PWA SERVICE WORKER REGISTER ─────────────────────────── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', {scope: '/'})
+      .then(reg => console.log('[SW] Registered:', reg.scope))
+      .catch(err => console.log('[SW] Error:', err));
+  });
+}
+
+/* ── PWA INSTALL PROMPT ───────────────────────────────────── */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Tampilkan tombol install
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.style.animation = 'panelFadeIn .4s ease both';
+  }
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    const banner = document.getElementById('pwa-install-banner');
+    if (banner) banner.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.style.display = 'none';
+});
+</script>
+
+<script>
+/* ── PAGE TRANSITION ENGINE ───────────────────────────────── */
+(function(){
+  const overlay = document.getElementById('page-transition');
+  if(!overlay) return;
+
+  // Fade in halaman saat load
+  document.body.classList.add('page-fade');
+
+  // Progress bar saat navigasi
+  function startTransition(){
+    overlay.classList.add('loading');
+  }
+  function endTransition(){
+    overlay.classList.remove('loading');
+    overlay.classList.add('complete');
+    setTimeout(()=>{
+      overlay.classList.remove('complete');
+      overlay.querySelector('.pt-bar').style.width='0%';
+    }, 300);
+  }
+
+  // Intercept semua link (kecuali external, anchor, admin)
+  document.addEventListener('click', function(e){
+    const a = e.target.closest('a[href]');
+    if(!a) return;
+    const href = a.getAttribute('href');
+    if(!href || href.startsWith('#') || href.startsWith('http') ||
+       href.startsWith('mailto') || href.startsWith('tel') ||
+       a.target === '_blank') return;
+    startTransition();
+  });
+
+  // Bar progres saat fetch/XHR
+  window.addEventListener('beforeunload', startTransition);
+  window.addEventListener('load', endTransition);
+
+  // Jika halaman sudah load (SPA-like via fetch)
+  endTransition();
+})();
+</script>
+
+<a href="https://wa.me/6281234567890" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <h5>Navigasi</h5>
+        <ul>
+          {% for page,label in [('beranda','Beranda'),('tentang','Tentang Kami'),('program','Program'),('kegiatan','Kegiatan'),('alumni','Alumni'),('berita','Berita'),('galeri','Galeri'),('faq','FAQ')] %}
+          <li><a href="{{ url_for(page) }}"><i class="bi bi-chevron-right me-1" style="font-size:.65rem;"></i>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-3 col-6">
+        <h5>Program</h5>
+        <ul>
+          {% for kode,label,icon in [('TJK','Teknik Jaringan','bi-hdd-network'),('SYSAD','System Admin','bi-server'),('WEBDEV','Web Development','bi-code-slash'),('SOFT','Softskill','bi-stars')] %}
+          <li><a href="{{ url_for('program_detail', kode=kode) }}"><i class="bi {{ icon }} me-1 text-warning"></i>{{ label }}</a></li>
+          {% endfor %}
+          <li><a href="{{ url_for('pendaftaran') }}"><i class="bi bi-pencil-square me-1 text-warning"></i>Pendaftaran</a></li>
+          <li><a href="{{ url_for('cek_status') }}"><i class="bi bi-search me-1 text-warning"></i>Cek Status</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h5>Kontak & Lokasi</h5>
+        <ul>
+          <li class="d-flex gap-2 mb-2"><i class="bi bi-geo-alt-fill text-warning mt-1 flex-shrink-0"></i><span>Jl. KH. Bisri Syansuri RT 01/RW 05, Desa Plosogeneng, Kecamatan Jombang, Jawa Timur 61415</span></li>
+          <li class="d-flex gap-2 mb-2"><i class="bi bi-envelope-fill text-warning flex-shrink-0"></i><a href="mailto:petikjombang@gmail.com">petikjombang@gmail.com</a></li>
+          <li class="d-flex gap-2 mb-2"><i class="bi bi-whatsapp text-warning flex-shrink-0"></i><script>
+/* ── PWA SERVICE WORKER REGISTER ─────────────────────────── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', {scope: '/'})
+      .then(reg => console.log('[SW] Registered:', reg.scope))
+      .catch(err => console.log('[SW] Error:', err));
+  });
+}
+
+/* ── PWA INSTALL PROMPT ───────────────────────────────────── */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Tampilkan tombol install
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.style.animation = 'panelFadeIn .4s ease both';
+  }
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    const banner = document.getElementById('pwa-install-banner');
+    if (banner) banner.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.style.display = 'none';
+});
+</script>
+
+<script>
+/* ── PAGE TRANSITION ENGINE ───────────────────────────────── */
+(function(){
+  const overlay = document.getElementById('page-transition');
+  if(!overlay) return;
+
+  // Fade in halaman saat load
+  document.body.classList.add('page-fade');
+
+  // Progress bar saat navigasi
+  function startTransition(){
+    overlay.classList.add('loading');
+  }
+  function endTransition(){
+    overlay.classList.remove('loading');
+    overlay.classList.add('complete');
+    setTimeout(()=>{
+      overlay.classList.remove('complete');
+      overlay.querySelector('.pt-bar').style.width='0%';
+    }, 300);
+  }
+
+  // Intercept semua link (kecuali external, anchor, admin)
+  document.addEventListener('click', function(e){
+    const a = e.target.closest('a[href]');
+    if(!a) return;
+    const href = a.getAttribute('href');
+    if(!href || href.startsWith('#') || href.startsWith('http') ||
+       href.startsWith('mailto') || href.startsWith('tel') ||
+       a.target === '_blank') return;
+    startTransition();
+  });
+
+  // Bar progres saat fetch/XHR
+  window.addEventListener('beforeunload', startTransition);
+  window.addEventListener('load', endTransition);
+
+  // Jika halaman sudah load (SPA-like via fetch)
+  endTransition();
+})();
+</script>
+
+<a href="https://wa.me/6281234567890">+62 812-3456-7890</a></li>
+          <li class="d-flex gap-2"><i class="bi bi-clock-fill text-warning flex-shrink:0"></i><span>Senin–Sabtu: 08.00–16.00 WIB</span></li>
+        </ul>
+        <div class="mt-3 p-2" style="background:rgba(255,255,255,.08);border-radius:10px;border:1px solid rgba(255,255,255,.1);">
+          <small style="color:rgba(255,255,255,.55);font-size:.68rem;">Didukung & Dinaungi</small>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <div style="background:var(--gradient-gold);padding:4px 10px;border-radius:6px;font-weight:900;color:var(--hijau-tua);font-size:.78rem;">YBM PLN</div>
+            <small style="color:rgba(255,255,255,.7);font-size:.7rem;">Yayasan Baitul Maal PLN</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="row align-items-center g-2">
+
+        <!-- Kiri: copyright -->
+        <div class="col-md-4 text-md-start text-center mb-1 mb-md-0">
+          <span style="font-size:.72rem;color:rgba(255,255,255,.4);">
+            © {{ current_year }} PeTIK II Jombang. Hak Cipta Dilindungi.
+          </span>
+        </div>
+
+        <!-- Tengah: Logo PeTIK + YBM PLN -->
+        <div class="col-md-4 text-center">
+          <div class="footer-logo-bar">
+            <!-- Logo PeTIK -->
+            <div class="footer-logo-item">
+              <img src="{{ url_for('static', filename='img/logo-petik.png') }}"
+                   alt="PeTIK Jombang"
+                   class="footer-logo-img"
+                   onerror="this.style.display='none'">
+              <span class="footer-logo-label">PeTIK Jombang</span>
+            </div>
+
+            <!-- Divider -->
+            <div class="footer-logo-divider"></div>
+
+            <!-- Logo YBM PLN -->
+            <div class="footer-logo-item">
+              <img src="{{ url_for('static', filename='img/logo-ybm-pln.png') }}"
+                   alt="YBM PLN"
+                   class="footer-logo-img ybm"
+                   onerror="this.outerHTML='<div class='footer-ybm-fallback'>YBM<br>PLN</div>'">
+              <span class="footer-logo-label">YBM PLN</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan: Links -->
+        <div class="col-md-4 text-md-end text-center">
+          <a href="{{ url_for('admin_login') }}" style="color:rgba(255,255,255,.35);font-size:.72rem;" class="me-3">Panel Admin</a>
+          <a href="{{ url_for('cek_status') }}" style="color:rgba(255,255,255,.35);font-size:.72rem;">Cek Status</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WA Float -->
+<script>
+/* ── PWA SERVICE WORKER REGISTER ─────────────────────────── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', {scope: '/'})
+      .then(reg => console.log('[SW] Registered:', reg.scope))
+      .catch(err => console.log('[SW] Error:', err));
+  });
+}
+
+/* ── PWA INSTALL PROMPT ───────────────────────────────────── */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Tampilkan tombol install
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.style.animation = 'panelFadeIn .4s ease both';
+  }
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    const banner = document.getElementById('pwa-install-banner');
+    if (banner) banner.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.style.display = 'none';
+});
+</script>
+
+<script>
+/* ── PAGE TRANSITION ENGINE ───────────────────────────────── */
+(function(){
+  const overlay = document.getElementById('page-transition');
+  if(!overlay) return;
+
+  // Fade in halaman saat load
+  document.body.classList.add('page-fade');
+
+  // Progress bar saat navigasi
+  function startTransition(){
+    overlay.classList.add('loading');
+  }
+  function endTransition(){
+    overlay.classList.remove('loading');
+    overlay.classList.add('complete');
+    setTimeout(()=>{
+      overlay.classList.remove('complete');
+      overlay.querySelector('.pt-bar').style.width='0%';
+    }, 300);
+  }
+
+  // Intercept semua link (kecuali external, anchor, admin)
+  document.addEventListener('click', function(e){
+    const a = e.target.closest('a[href]');
+    if(!a) return;
+    const href = a.getAttribute('href');
+    if(!href || href.startsWith('#') || href.startsWith('http') ||
+       href.startsWith('mailto') || href.startsWith('tel') ||
+       a.target === '_blank') return;
+    startTransition();
+  });
+
+  // Bar progres saat fetch/XHR
+  window.addEventListener('beforeunload', startTransition);
+  window.addEventListener('load', endTransition);
+
+  // Jika halaman sudah load (SPA-like via fetch)
+  endTransition();
+})();
+</script>
+
+<a href="https://wa.me/6281234567890?text=Halo%20PeTIK%20II%20Jombang,%20saya%20ingin%20bertanya%20tentang%20pendaftaran." class="wa-float" target="_blank" title="Chat WhatsApp">
+  <i class="bi bi-whatsapp"></i>
+</a>
+
+<!-- Back To Top -->
+<button id="back-to-top" title="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+// Dark Mode — single clean listener
+document.querySelectorAll('[id^="dark-mode-toggle"]').forEach(btn => {
+  btn.addEventListener('click', () => DarkMode.toggle());
+});
+// Sync icon on load
+DarkMode.init();
+// Smooth transitions for dark mode
+document.documentElement.style.setProperty('--dm-transition', 'background-color .25s ease, color .2s ease, border-color .25s ease');
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

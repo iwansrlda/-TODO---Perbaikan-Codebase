@@ -1,0 +1,920 @@
+{% extends 'base.html' %}
+{% block title %}PeTIK II Jombang — Pesantren IT Beasiswa Penuh YBM PLN{% endblock %}
+{% block content %}
+
+
+{# ─── VIDEO HERO ────────────────────────────────────────────── #}
+{% set vtype = site_settings.get('hero_video_type','youtube') %}
+{% set vurl  = site_settings.get('hero_video_url','') %}
+{% set vopacity = site_settings.get('hero_overlay_opacity','0.6') %}
+
+{% if vurl %}
+<section class="video-hero-section">
+  <!-- Overlay -->
+  <div class="vhero-overlay" style="--overlay-opacity:{{ vopacity }};"></div>
+
+  <!-- VIDEO BACKGROUND -->
+  {% if vtype == 'youtube' %}
+    {# yt_id sudah diproses Python via extract_youtube_id() #}
+    {% if yt_id %}
+    <div class="vhero-yt-wrap">
+      <iframe class="vhero-iframe"
+        id="yt-hero-iframe"
+        src="https://www.youtube.com/embed/{{ yt_id }}?autoplay=1&mute=1&loop=1&playlist={{ yt_id }}&controls=0&rel=0&showinfo=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0&origin={{ request.host_url }}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        frameborder="0">
+      </iframe>
+    </div>
+    {% endif %}
+  {% elif vtype == 'upload' %}
+  <video class="vhero-video"
+    {% if site_settings.get('hero_video_autoplay','1')=='1' %}autoplay{% endif %}
+    {% if site_settings.get('hero_video_muted','1')=='1' %}muted{% endif %}
+    loop playsinline preload="auto">
+    <source src="{{ vurl }}" type="video/mp4">
+  </video>
+  {% endif %}
+
+  <!-- Content -->
+  <div class="vhero-content container">
+    <div class="row align-items-center min-vh-100 g-0 flex-nowrap">
+      <div class="col-lg-8" style="min-width:0;overflow:hidden;">
+        <div class="hero-eyebrow" style="animation:slideUp .6s ease both;margin-bottom:1.6rem;">
+          <span class="dot"></span>
+          Naungan YBM PLN &nbsp;·&nbsp; Beasiswa Penuh 100% &nbsp;·&nbsp; Berbasis Kepesantrenan
+        </div>
+        <h1 class="hero-title" id="hero-heading">
+          <span class="word" style="animation-delay:.15s;">Cetak</span>
+          <span class="word" style="animation-delay:.25s;">Generasi</span><br>
+          <span class="word tw-gold" style="animation-delay:.38s;background:linear-gradient(135deg,#FFD54F,#F9A825);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 2px 12px rgba(249,168,37,.5));">
+            <span class="tw-text" id="tw-text-1"></span><span class="tw-cursor" id="tw-cur-1" style="-webkit-text-fill-color:rgba(249,168,37,.8);">|</span>
+          </span><br>
+          <span class="word" style="animation-delay:.55s;">
+            <span class="tw-text" id="tw-text-2"></span><span class="tw-cursor" id="tw-cur-2" style="color:rgba(255,255,255,.5);">|</span>
+          </span>
+        </h1>
+        <!-- Hadits -->
+        <div class="hero-hadits" aria-label="Hadits">
+          <div class="hero-hadits-arab">طَلَبُ الْعِلْمِ فَرِيْضَةٌ عَلَى كُلِّ مُسْلِمٍ</div>
+          <div class="hero-hadits-terjemah">"Menuntut ilmu itu wajib atas setiap Muslim" — HR. Ibnu Majah</div>
+        </div>
+        <p class="hero-desc">
+          Program teknologi informasi intensif <strong style="color:rgba(255,255,255,.92);">6–12 bulan</strong>,
+          100% gratis — didukung penuh <strong style="color:#F9A825;">Yayasan Baitul Maal PLN</strong>.
+          Untuk generasi muda dhuafa yang ingin berkarir di dunia IT & wirausaha digital.
+        </p>
+
+        {# ── COUNTDOWN PENDAFTARAN ── #}
+        {% if gelombang_aktif and gelombang_aktif.tgl_tutup %}
+        <div class="hero-countdown" id="hero-countdown"
+             data-deadline="{{ gelombang_aktif.tgl_tutup.strftime('%Y-%m-%d') }}">
+          <div class="countdown-label">
+            <span class="dot-pulse"></span>
+            Pendaftaran {{ gelombang_aktif.nama }} {{ gelombang_aktif.tahun }} — Ditutup:
+          </div>
+          <div class="countdown-grid">
+            <div class="cd-box"><span class="cd-val" id="cd-hari">00</span><span class="cd-lbl">Hari</span></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span class="cd-val" id="cd-jam">00</span><span class="cd-lbl">Jam</span></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span class="cd-val" id="cd-menit">00</span><span class="cd-lbl">Menit</span></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span class="cd-val" id="cd-detik">00</span><span class="cd-lbl">Detik</span></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="hero-btns">
+          <a href="{{ url_for('pendaftaran') }}" class="btn-emas">
+            <i class="bi bi-pencil-square"></i> Daftar Sekarang — Gratis!
+          </a>
+          <a href="{{ url_for('tentang') }}" class="btn-outline-glass">
+            <i class="bi bi-play-circle"></i> Pelajari Lebih Lanjut
+          </a>
+        </div>
+        <div class="hero-stats-bar mt-4">
+          {% for val, lbl, icon in [
+            (statistik.get('total_angkatan',{}).get('nilai','12+'), 'Angkatan', 'bi-mortarboard-fill'),
+            (statistik.get('total_alumni',{}).get('nilai','320+'), 'Alumni', 'bi-people-fill'),
+            (statistik.get('penyaluran_kerja',{}).get('nilai','89%'), 'Terserap Kerja', 'bi-briefcase-fill'),
+            (statistik.get('mitra_industri',{}).get('nilai','45+'), 'Mitra Industri', 'bi-building-fill'),
+          ] %}
+          <div class="hero-stat">
+            <span class="val" style="font-size:1.5rem;font-weight:900;display:block;color:white;font-family:'Plus Jakarta Sans',sans-serif;line-height:1;">{{ val }}</span>
+            <span class="lbl" style="font-size:.65rem;color:rgba(255,255,255,.55);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:3px;"><i class="bi {{ icon }}"></i>{{ lbl }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Universe 3D dihapus -->
+
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="vhero-scroll">
+    <div style="color:rgba(255,255,255,.45);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:.4rem;">Scroll</div>
+    <div style="width:1px;height:35px;background:linear-gradient(rgba(255,255,255,.4),transparent);margin:0 auto;animation:scrollPulse 2s ease-in-out infinite;"></div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ HERO SECTION (fallback jika tidak ada video) ══════════ -->
+{% if not site_settings.get('hero_video_url') %}
+<section class="hero-section">
+  <canvas id="particles-canvas" class="hero-canvas"></canvas>
+  <div class="hero-mesh"></div>
+  <div class="hero-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+
+        <div class="hero-eyebrow">
+          <span class="dot"></span>
+          Naungan YBM PLN · Beasiswa Penuh 100%
+        </div>
+
+        <h1 class="hero-title" id="hero-heading">
+          <span class="word" style="animation-delay:.15s;">Cetak</span>
+          <span class="word" style="animation-delay:.25s;">Generasi</span><br>
+          <span class="word tw-gold" style="animation-delay:.38s;background:linear-gradient(135deg,#FFD54F,#F9A825);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 2px 12px rgba(249,168,37,.5));">
+            <span class="tw-text" id="tw-text-1"></span><span class="tw-cursor" id="tw-cur-1" style="-webkit-text-fill-color:rgba(249,168,37,.8);">|</span>
+          </span><br>
+          <span class="word" style="animation-delay:.55s;">
+            <span class="tw-text" id="tw-text-2"></span><span class="tw-cursor" id="tw-cur-2" style="color:rgba(255,255,255,.5);">|</span>
+          </span>
+        </h1>
+
+        <p class="hero-desc">
+          PeTIK II Jombang adalah pesantren teknologi informasi terdepan di Jawa Timur.
+          Program intensif <strong style="color:rgba(255,255,255,.95);">6–12 bulan</strong> dalam lingkungan boarding pesantren —
+          tanpa biaya apapun.
+          <span id="typing-wrap"> Pelajari <span class="typing-effect" data-words='["Teknik Jaringan","System Administrator","Web Development","Softskill & Leadership"]'></span><span class="typing-cursor"></span></span>
+        </p>
+
+        <div class="hero-btns">
+          <a href="{{ url_for('pendaftaran') }}" class="btn-emas">
+            <i class="bi bi-pencil-square"></i> Daftar Sekarang — Gratis!
+          </a>
+          <a href="{{ url_for('tentang') }}" class="btn-outline-glass">
+            <i class="bi bi-play-circle"></i> Pelajari Lebih Lanjut
+          </a>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="hero-stats-bar">
+          {% for val, lbl, icon in [
+            (statistik.get('total_angkatan',{}).get('nilai','12'), 'Angkatan', 'bi-mortarboard'),
+            (statistik.get('total_alumni',{}).get('nilai','320+'), 'Alumni', 'bi-people'),
+            (statistik.get('penyaluran_kerja',{}).get('nilai','89%'), 'Kerja', 'bi-briefcase'),
+            (statistik.get('mitra_industri',{}).get('nilai','45+'), 'Mitra', 'bi-building'),
+          ] %}
+          <div class="hero-stat">
+            <span class="val">{{ val }}</span>
+            <span class="lbl"><i class="bi {{ icon }} me-1"></i>{{ lbl }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-visual">
+          <div class="hero-glass-card">
+            <div style="text-align:center;margin-bottom:1.2rem;">
+              <div style="font-size:.72rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:.4rem;">Program Unggulan</div>
+              <div style="font-size:1rem;font-weight:800;color:white;">PeTIK II Jombang</div>
+            </div>
+            <div class="program-grid-hero">
+              {% for icon, label, color in [
+                ('bi-hdd-network','Teknik Jaringan','rgba(67,160,71,.9)'),
+                ('bi-server','System Admin','rgba(25,118,210,.9)'),
+                ('bi-code-slash','Web Dev','rgba(230,81,0,.9)'),
+                ('bi-stars','Softskill','rgba(106,27,154,.9)'),
+              ] %}
+              <div class="program-mini">
+                <i class="bi {{ icon }}" style="color:{{ color }};"></i>
+                <span>{{ label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- Live indicator -->
+            <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:1rem;margin-bottom:.8rem;">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span style="font-size:.76rem;color:rgba(255,255,255,.6);font-weight:600;">Pendaftaran Aktif</span>
+                <span style="display:flex;align-items:center;gap:5px;font-size:.72rem;color:#69F0AE;">
+                  <span style="width:7px;height:7px;border-radius:50%;background:#69F0AE;animation:blink 1.5s infinite;"></span> OPEN
+                </span>
+              </div>
+              {% if gelombang_aktif %}
+              <div style="font-size:.82rem;font-weight:700;color:white;">{{ gelombang_aktif.nama }}</div>
+              <div style="font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px;">
+                Kuota: <strong style="color:var(--emas);">{{ gelombang_aktif.kuota }} santri</strong> ·
+                Tutup: {{ gelombang_aktif.tgl_tutup.strftime('%d %b %Y') if gelombang_aktif.tgl_tutup else 'TBA' }}
+              </div>
+              {% else %}
+              <div style="font-size:.82rem;color:rgba(255,255,255,.6);">Hubungi kami untuk info gelombang terbaru</div>
+              {% endif %}
+            </div>
+
+            <!-- Mini alumni testimonial -->
+            <div style="background:rgba(249,168,37,.08);border:1px solid rgba(249,168,37,.2);border-radius:14px;padding:.9rem;">
+              <div style="font-size:.76rem;font-style:italic;color:rgba(255,255,255,.75);line-height:1.7;">"PeTIK mengubah hidup saya — dari nol menjadi Network Engineer Telkom."</div>
+              <div style="font-size:.7rem;color:var(--emas);margin-top:.4rem;font-weight:700;">— Ahmad Fauzi, Alumni Angkatan 5</div>
+            </div>
+          </div>
+
+          <!-- Floating badges -->
+          <div style="position:absolute;top:-20px;right:-15px;background:var(--grad-gold);color:var(--hijau-tua);padding:.5rem 1rem;border-radius:25px;font-size:.72rem;font-weight:800;box-shadow:var(--glow-emas);animation:float1 4s ease-in-out infinite;">🎓 100% Gratis</div>
+          <div style="position:absolute;bottom:-20px;left:-20px;background:white;color:var(--hijau-tua);padding:.5rem 1rem;border-radius:25px;font-size:.72rem;font-weight:800;box-shadow:var(--bayangan-md);animation:float2 5s ease-in-out infinite;"><i class="bi bi-shield-check me-1 text-success"></i>YBM PLN</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:2;text-align:center;">
+    <div style="color:rgba(255,255,255,.4);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:.5rem;">Scroll</div>
+    <div style="width:1px;height:40px;background:linear-gradient(rgba(255,255,255,.3),transparent);margin:0 auto;animation:scrollPulse 2s ease-in-out infinite;"></div>
+  </div>
+</section>
+<style>
+@keyframes scrollPulse { 0%,100%{opacity:.3;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.3)} }
+</style>
+
+{% endif %}
+
+<!-- ══ VIDEO PROFIL ════════════════════════════════════════════ -->
+<section class="video-profil-section">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+      <div class="vp-badge"><span class="vp-badge-dot"></span>Video Profil Resmi</div>
+      <h2 class="vp-title">
+        Lihat Sendiri<br>
+        <span class="vp-title-accent">Kehidupan di PeTIK</span>
+      </h2>
+      <p class="vp-subtitle">Bukan sekadar cerita — lihat langsung suasana belajar, asrama, dan aktivitas santri PeTIK II Jombang</p>
+    </div>
+
+    <!-- Video Box -->
+    <div class="vp-wrapper reveal">
+      <div class="vp-glow"></div>
+
+      <!-- Player utama -->
+      <div class="vp-player" id="vp-player">
+
+        <!-- State: Thumbnail (default) -->
+        <div class="vp-thumb" id="vp-thumb">
+          <img
+            src="https://img.youtube.com/vi/BgNR8w2ZZ1E/maxresdefault.jpg"
+            alt="Video Profil PeTIK II Jombang"
+            class="vp-thumb-img"
+            onerror="this.src='https://img.youtube.com/vi/BgNR8w2ZZ1E/hqdefault.jpg'">
+          <div class="vp-overlay"></div>
+          <!-- Tombol Play -->
+          <button class="vp-play-btn" onclick="vpPlay()" aria-label="Putar video">
+            <span class="vp-play-ripple"></span>
+            <span class="vp-play-ripple vp-play-ripple-2"></span>
+            <span class="vp-play-circle">
+              <i class="bi bi-play-fill"></i>
+            </span>
+          </button>
+          <div class="vp-duration-badge"><i class="bi bi-play-circle me-1"></i>Tonton Video Profil PeTIK</div>
+        </div>
+
+        <!-- State: Video playing -->
+        <iframe
+          id="vp-iframe"
+          src=""
+          data-src="https://www.youtube.com/embed/BgNR8w2ZZ1E?autoplay=1&mute=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          frameborder="0"
+          title="Video Profil PeTIK II Jombang">
+        </iframe>
+
+      </div>
+
+      <!-- Strip info bawah -->
+      <div class="vp-strip">
+        <div class="vp-strip-left">
+          <span class="vp-strip-item"><i class="bi bi-camera-video-fill" style="color:#F9A825;"></i> PeTIK II Jombang</span>
+          <span class="vp-strip-dot"></span>
+          <span class="vp-strip-item"><i class="bi bi-shield-check-fill" style="color:#4CAF50;"></i> Naungan YBM PLN</span>
+          <span class="vp-strip-dot"></span>
+          <span class="vp-strip-item"><i class="bi bi-geo-alt-fill" style="color:#2196F3;"></i> Jombang, Jawa Timur</span>
+        </div>
+        <a href="https://youtu.be/BgNR8w2ZZ1E" target="_blank" rel="noopener" class="vp-yt-btn">
+          <i class="bi bi-youtube"></i> YouTube
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ STAT COUNTER ════════════════════════════════════════════ -->
+<section class="stat-section">
+  <!-- Particle dots bg -->
+  <div class="stat-bg-dots" aria-hidden="true"></div>
+
+  <div class="container" style="position:relative;z-index:2;">
+
+    <!-- Label -->
+    <div class="text-center mb-5 stat-title-reveal">
+      <div style="display:inline-flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:50px;padding:.4rem 1.4rem;font-size:.7rem;font-weight:800;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;">
+        <span style="width:6px;height:6px;border-radius:50%;background:#F9A825;animation:blink 1.5s infinite;"></span>
+        Data Real · Diperbarui Berkala
+      </div>
+      <h2 style="font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:900;color:white;font-family:'Plus Jakarta Sans',sans-serif;margin:0;letter-spacing:-1px;line-height:1.2;">
+        Angka yang <span style="background:linear-gradient(135deg,#FFD54F,#F9A825);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Berbicara Sendiri</span>
+      </h2>
+      <p style="color:rgba(255,255,255,.4);font-size:.82rem;margin-top:.6rem;">
+        320+ alumni tersebar di seluruh Indonesia, 89% terserap industri
+      </p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="row g-4 justify-content-center">
+      {% for key, s in statistik.items() %}
+      <div class="col-6 col-md-3 col-lg-2">
+        <div class="stat-card-new reveal">
+          <div class="stat-icon-wrap">
+            <i class="bi {{ s.icon }}"></i>
+          </div>
+          <div class="stat-number-wrap">
+            <span class="counter" data-target="{{ s.nilai }}">0</span>
+          </div>
+          <div class="stat-label-new">{{ s.label }}</div>
+          <div class="stat-card-glow"></div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Bonus stat: Provinsi (statis) -->
+      <div class="col-6 col-md-3 col-lg-2">
+        <div class="stat-card-new reveal">
+          <div class="stat-icon-wrap">
+            <i class="bi bi-geo-alt-fill"></i>
+          </div>
+          <div class="stat-number-wrap">
+            <span class="counter" data-target="27+">0</span>
+          </div>
+          <div class="stat-label-new">Provinsi</div>
+          <div class="stat-card-glow"></div>
+        </div>
+      </div>
+
+    </div><!-- end row -->
+
+    <!-- Bottom tagline -->
+    <div class="text-center mt-5">
+      <p style="color:rgba(255,255,255,.45);font-size:.78rem;letter-spacing:.5px;">
+        Data diperbarui secara berkala · <a href="{{ url_for('alumni') }}" style="color:rgba(249,168,37,.7);font-weight:700;text-decoration:none;">Lihat semua alumni →</a>
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ ABOUT SNIPPET ═══════════════════════════════════════════ -->
+<section class="section-py">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 reveal-left">
+        <div style="position:relative;">
+          <!-- Main visual — Foto Gedung PeTIK -->
+          <div style="border-radius:var(--radius-2xl);overflow:hidden;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.3);">
+            <img src="{{ url_for('static', filename='img/gedung-petik.png') }}"
+                 alt="Gedung PeTIK II Jombang"
+                 style="width:100%;height:340px;object-fit:cover;display:block;">
+            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(3,12,6,.88) 0%,rgba(3,12,6,.15) 55%,transparent 100%);pointer-events:none;"></div>
+            <div style="position:absolute;bottom:0;left:0;right:0;padding:1.2rem 1.5rem;">
+              <h5 style="font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:.5rem;color:white;font-size:.92rem;">Gedung PeTIK II Jombang</h5>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                {% for label, icon in [('Berakhlak','bi-heart-fill'),('Profesional','bi-award-fill'),('Mandiri','bi-lightning-fill')] %}
+                <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:20px;padding:.28rem .85rem;font-size:.7rem;font-weight:700;color:white;display:flex;align-items:center;gap:5px;">
+                  <i class="bi {{ icon }}" style="color:var(--emas);"></i>{{ label }}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <!-- Floating accent -->
+          <div style="position:absolute;top:-15px;right:-15px;width:80px;height:80px;background:var(--grad-gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:var(--glow-emas);animation:float1 4s ease-in-out infinite;">⭐</div>
+          <div style="position:absolute;bottom:-15px;left:-15px;background:white;border-radius:var(--radius-lg);padding:.8rem 1.2rem;box-shadow:var(--bayangan-md);animation:float2 5s ease-in-out infinite;">
+            <div style="font-size:1.4rem;font-weight:900;color:var(--hijau);font-family:'Plus Jakarta Sans',sans-serif;">89%</div>
+            <div style="font-size:.7rem;color:var(--abu);font-weight:600;">Alumni Terserap</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal-right">
+        <span class="badge-label">Tentang Kami</span>
+        <h2 style="font-size:clamp(1.7rem,3vw,2.4rem);font-weight:900;margin:0.8rem 0 1rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.5px;line-height:1.2;">
+          Bukan Sekadar Kursus,<br>Ini <span style="color:var(--hijau);">Pesantren IT</span> Berbeasiswa
+        </h2>
+        <p style="color:var(--abu);line-height:1.95;font-size:.93rem;margin-bottom:1.5rem;">
+          PeTIK II Jombang adalah lembaga pendidikan non-formal bidang TIK berbasis pesantren di bawah naungan <strong>YBM PLN</strong>. Seluruh biaya pendidikan, asrama, makan, dan perlengkapan ditanggung penuh.
+        </p>
+
+        <!-- Feature list -->
+        <div class="row g-3 mb-2">
+          {% for icon, title, desc, color in [
+            ('bi-shield-check-fill','100% Bebas Biaya','Seluruh biaya pendidikan, asrama, makan, dan perlengkapan ditanggung penuh YBM PLN','var(--hijau)'),
+            ('bi-cpu-fill','Teknologi Up-To-Date','Fasilitas terbaik dengan stack teknologi terupdate sesuai kebutuhan industri','var(--biru)'),
+            ('bi-diagram-3-fill','Relationship Luas','Berafiliasi dengan YBM PLN, universitas terkemuka, dan startup teknologi nasional','var(--emas-deep)'),
+            ('bi-moon-stars-fill','Berbasis Pesantren','Pendidikan IT dipadukan nilai kepesantrenan — akhlak, adab, dan kompetensi digital','#6A1B9A'),
+          ] %}
+          <div class="col-md-6">
+            <div style="display:flex;gap:.9rem;align-items:flex-start;padding:.9rem;background:var(--bg-light);border-radius:var(--radius);border:1px solid rgba(0,0,0,.04);transition:var(--t-mid);" onmouseover="this.style.background='white';this.style.boxShadow='var(--bayangan)'" onmouseout="this.style.background='var(--bg-light)';this.style.boxShadow=''">
+              <div style="width:44px;height:44px;border-radius:var(--radius);background:{{ color }}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi {{ icon }}" style="color:{{ color }};font-size:1.2rem;"></i>
+              </div>
+              <div>
+                <div style="font-weight:800;font-size:.88rem;margin-bottom:.25rem;font-family:'Plus Jakarta Sans',sans-serif;">{{ title }}</div>
+                <div style="font-size:.78rem;color:var(--abu);line-height:1.65;">{{ desc }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('tentang') }}" class="btn-hijau mt-2"><i class="bi bi-arrow-right-circle"></i> Selengkapnya</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROGRAM ═════════════════════════════════════════════════ -->
+<section class="section-py" style="background:var(--bg-light);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Program Unggulan</span>
+      <h2>4 Program <span>Intensif IT</span></h2>
+      <p>Pilih jalur IT yang sesuai passion kamu — semua gratis, semua berkualitas industri</p>
+      <div class="divider-emas"></div>
+    </div>
+    <div class="row g-4">
+      {% for p in programs %}
+      <div class="col-lg-3 col-md-6">
+        <div class="program-card {{ p.warna }} reveal delay-{{ loop.index }}">
+          <div class="program-icon"><i class="bi {{ p.icon }}"></i></div>
+          <h4>{{ p.nama }}</h4>
+          <p>{{ p.deskripsi[:120] }}...</p>
+          <div class="program-durasi"><i class="bi bi-clock"></i> {{ p.durasi }}</div>
+          <a href="{{ url_for('program_detail', kode=p.kode) }}" style="display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--hijau);margin-top:1rem;transition:var(--t-fast);" onmouseover="this.style.gap='10px'" onmouseout="this.style.gap='6px'">
+            Detail Program <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ ALUMNI TESTIMONIALS ═════════════════════════════════════ -->
+<section class="testi-section">
+
+  <!-- Background foto blur + overlay -->
+  <div class="testi-bg">
+    <img src="{{ url_for('static', filename='img/gedung-petik.png') }}"
+         alt="" class="testi-bg-img" aria-hidden="true">
+    <div class="testi-bg-overlay"></div>
+    <!-- Grain texture -->
+    <div class="testi-bg-grain"></div>
+  </div>
+
+  <div class="container" style="position:relative;z-index:2;">
+
+    <!-- Header -->
+    <div class="testi-header reveal">
+      <div class="testi-badge">
+        <i class="bi bi-stars me-1" style="color:#F9A825;"></i>Alumni Sukses
+      </div>
+      <h2 class="testi-title">
+        Mereka Sudah Buktikan<br>
+        <span class="testi-title-accent">PeTIK II Mengubah Hidup</span>
+      </h2>
+      <p class="testi-subtitle">
+        Dari berbagai penjuru Indonesia, alumni PeTIK II kini bekerja di perusahaan IT terkemuka
+      </p>
+    </div>
+
+    <!-- Cards -->
+    <div class="row g-4 mb-4">
+      {% for a in alumni_featured %}
+      <div class="col-lg-4 col-md-6">
+        <div class="testi-card reveal delay-{{ loop.index }}">
+
+          <!-- Quote icon -->
+          <div class="testi-quote-icon"><i class="bi bi-quote"></i></div>
+
+          <!-- Testimoni text -->
+          {% if a.testimoni %}
+          <p class="testi-quote">"{{ a.testimoni[:120] }}..."</p>
+          {% else %}
+          <p class="testi-quote">"Alhamdulillah, berkat PeTIK saya bisa meraih karir impian di dunia IT. Program yang luar biasa."</p>
+          {% endif %}
+
+          <!-- Divider -->
+          <div class="testi-divider"></div>
+
+          <!-- Profile -->
+          <div class="testi-profile">
+            <div class="testi-avatar">{{ a.nama[0] if a.nama else '?' }}</div>
+            <div class="testi-info">
+              <div class="testi-name">{{ a.nama }}</div>
+              <div class="testi-role">
+                <i class="bi bi-building me-1"></i>
+                {{ a.jabatan or 'Alumni' }}
+                {% if a.perusahaan %} @ {{ a.perusahaan }}{% endif %}
+              </div>
+              <div class="testi-location">
+                <i class="bi bi-geo-alt me-1"></i>{{ a.kota_kerja or 'Indonesia' }}
+              </div>
+            </div>
+            <span class="testi-angkatan">{{ a.angkatan or '—' }}</span>
+          </div>
+
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Peta teaser + CTA -->
+    <div class="testi-footer reveal">
+      <div class="testi-map-teaser">
+        <div class="testi-map-icon">
+          <i class="bi bi-map-fill"></i>
+        </div>
+        <div>
+          <div class="testi-map-title">Alumni tersebar di 27 Provinsi</div>
+          <div class="testi-map-sub">Dari Sabang sampai Merauke — PeTIK hadir di sana</div>
+        </div>
+        <a href="{{ url_for('peta_alumni') }}" class="btn-emas" style="font-size:.82rem;padding:.55rem 1.4rem;margin-left:auto;">
+          <i class="bi bi-map"></i> Lihat Peta
+        </a>
+      </div>
+      <div class="text-center mt-4">
+        <a href="{{ url_for('alumni') }}" class="btn-hijau">
+          <i class="bi bi-people-fill"></i> Lihat Semua Alumni
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ FAQ + CEK STATUS ════════════════════════════════════════ -->
+<section class="section-py" style="background:var(--bg-light);">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+
+      <!-- FAQ -->
+      <div class="col-lg-6">
+        <div class="reveal-left">
+          <span class="badge-label">FAQ</span>
+          <h2 style="font-size:clamp(1.6rem,2.5vw,2.2rem);font-weight:900;margin:.7rem 0 1rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.5px;">Jawaban atas<br><span style="color:var(--hijau);">Pertanyaanmu</span></h2>
+        </div>
+        <div class="faq-wrapper mt-3">
+          {% for f in faq_list %}
+          <div class="faq-item reveal delay-{{ loop.index }}" onclick="this.classList.toggle('open')">
+            <div class="faq-question">
+              <span>{{ f.pertanyaan }}</span>
+              <i class="bi bi-plus-lg faq-icon"></i>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{{ f.jawaban }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('faq') }}" class="btn-hijau mt-3"><i class="bi bi-question-circle"></i> Semua FAQ</a>
+      </div>
+
+      <!-- Cek Status -->
+      <div class="col-lg-6 reveal-right">
+        <div class="tracker-wrap">
+          <div style="position:relative;z-index:1;text-align:center;">
+            <div style="width:64px;height:64px;background:rgba(249,168,37,.15);border:2px solid rgba(249,168,37,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+              <i class="bi bi-search" style="font-size:1.6rem;color:var(--emas);"></i>
+            </div>
+            <h5 style="color:white;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:.5rem;">Cek Status Pendaftaran</h5>
+            <p style="color:rgba(255,255,255,.65);font-size:.83rem;margin-bottom:1.5rem;line-height:1.8;">
+              Sudah mendaftar? Pantau progress seleksimu secara real-time
+            </p>
+            <form id="form-cek-status-home" onsubmit="goToCekStatus(event)">
+              <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <input type="text" id="noDaftarHome" placeholder="Contoh: PTK2-2025-0001"
+                  style="border-radius:30px;padding:.75rem 1.5rem;font-size:.9rem;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:white;width:280px;max-width:100%;outline:none;transition:all .3s;backdrop-filter:blur(10px);"
+                  onfocus="this.style.borderColor='var(--emas)';this.style.background='rgba(255,255,255,.12)'"
+                  onblur="this.style.borderColor='rgba(255,255,255,.15)';this.style.background='rgba(255,255,255,.08)'">
+                <button type="submit" class="btn-emas" style="padding:.75rem 1.5rem;font-size:.9rem;">
+                  <i class="bi bi-search me-1"></i>Cek
+                </button>
+              </div>
+            </form>
+            <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.5rem;">
+              {% for step in ['Daftar Online','Seleksi Administrasi','Tes IT Dasar','Wawancara','Pengumuman'] %}
+              <div style="display:flex;align-items:center;gap:.8rem;text-align:left;">
+                <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:var(--emas);font-size:.7rem;font-weight:800;flex-shrink:0;">{{ loop.index }}</div>
+                <div style="font-size:.8rem;color:rgba(255,255,255,.7);">{{ step }}</div>
+              </div>
+              {% endfor %}
+            </div>
+            <a href="{{ url_for('cek_status') }}" style="display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.5);font-size:.76rem;margin-top:1.2rem;transition:var(--t-fast);" onmouseover="this.style.color='var(--emas)'" onmouseout="this.style.color='rgba(255,255,255,.5)'">
+              <i class="bi bi-box-arrow-up-right"></i> Buka halaman cek status lengkap
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BERITA ══════════════════════════════════════════════════ -->
+<section class="section-py">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between mb-4 reveal">
+      <div>
+        <span class="badge-label">Berita Terkini</span>
+        <h2 style="font-size:clamp(1.5rem,2.5vw,2rem);font-weight:900;margin-top:.5rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.5px;">Kabar dari <span style="color:var(--hijau);">PeTIK II</span></h2>
+      </div>
+      <a href="{{ url_for('berita') }}" class="btn-hijau d-none d-md-flex" style="padding:.5rem 1.2rem;font-size:.8rem;">
+        <i class="bi bi-newspaper"></i> Semua Berita
+      </a>
+    </div>
+    <div class="row g-4">
+      {% for b in berita_terbaru %}
+      <div class="col-lg-3 col-md-6">
+        <div class="berita-card reveal delay-{{ loop.index }}">
+          <div class="berita-thumbnail">
+            <i class="bi bi-newspaper"></i>
+            <span class="kategori-badge">{{ b.kategori.title() }}</span>
+          </div>
+          <div class="berita-body">
+            <h6>{{ b.judul }}</h6>
+            <p>{{ b.ringkasan }}</p>
+            <div class="berita-meta">
+              <i class="bi bi-eye"></i>{{ b.views }}
+              <span>·</span>
+              <i class="bi bi-calendar3"></i>{{ b.created_at.strftime('%d %b %Y') if b.created_at else '—' }}
+            </div>
+            <a href="{{ url_for('berita_detail', slug=b.slug) }}" class="baca-selengkapnya">
+              Baca Selengkapnya <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4 d-md-none reveal">
+      <a href="{{ url_for('berita') }}" class="btn-hijau"><i class="bi bi-newspaper"></i> Semua Berita</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA PENDAFTARAN ════════════════════════════════════════= -->
+<section class="section-py" style="background:var(--grad-hero);position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(46,125,50,.2),transparent 60%);"></div>
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:50px 50px;"></div>
+  <div class="container" style="position:relative;z-index:1;text-align:center;">
+    <div class="reveal">
+      <div style="display:inline-block;background:rgba(249,168,37,.15);border:1px solid rgba(249,168,37,.3);color:var(--emas);padding:6px 20px;border-radius:30px;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:1.2rem;">
+        🎯 Pendaftaran Dibuka Sekarang
+      </div>
+      <h2 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:900;color:white;margin-bottom:1rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.5px;line-height:1.2;">
+        Siap Wujudkan Impianmu<br>di Dunia <span style="background:var(--grad-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Teknologi?</span>
+      </h2>
+      <p style="color:rgba(255,255,255,.7);font-size:.98rem;max-width:550px;margin:0 auto 2rem;line-height:1.95;">
+        Bergabunglah dengan 320+ alumni sukses PeTIK II Jombang. Daftar sekarang — tidak dipungut biaya apapun.
+      </p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="{{ url_for('pendaftaran') }}" class="btn-emas" style="font-size:1rem;padding:.9rem 2.5rem;">
+          <i class="bi bi-pencil-square"></i> Daftar Sekarang
+        </a>
+        <a href="{{ url_for('cek_status') }}" class="btn-outline-glass" style="font-size:1rem;padding:.88rem 2.2rem;">
+          <i class="bi bi-search"></i> Cek Status
+        </a>
+      </div>
+      <div class="d-flex justify-content-center gap-4 mt-3 flex-wrap" style="color:rgba(255,255,255,.5);font-size:.78rem;">
+        <span><i class="bi bi-check-circle me-1 text-success"></i>Gratis 100%</span>
+        <span><i class="bi bi-check-circle me-1 text-success"></i>Boarding</span>
+        <span><i class="bi bi-check-circle me-1 text-success"></i>Sertifikat</span>
+        <span><i class="bi bi-check-circle me-1 text-success"></i>Job Placement</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+<style>
+/* ── TYPEWRITER HERO ─────────────────────────────────────── */
+.tw-line {
+  display: inline-block;
+  min-height: 1.2em;
+}
+.tw-gold .tw-text {
+  background: linear-gradient(135deg, #F57F17, #F9A825, #FFD54F);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.tw-white .tw-text {
+  color: white;
+  -webkit-text-fill-color: white;
+}
+/* Garis bawah di baris putih */
+.tw-white {
+  position: relative;
+}
+.tw-white::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #F57F17, #F9A825);
+  border-radius: 2px;
+  width: var(--underline-w, 0%);
+  transition: width 0.05s linear;
+}
+/* Kursor berkedip */
+.tw-cursor {
+  display: inline-block;
+  color: #F9A825;
+  font-weight: 300;
+  animation: twBlink 0.75s step-end infinite;
+  margin-left: 2px;
+  -webkit-text-fill-color: #F9A825;
+}
+@keyframes twBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+/* Sembunyikan kursor baris yang tidak aktif */
+.tw-cursor.hidden { opacity: 0; animation: none; }
+</style>
+
+<script>
+function goToCekStatus(e) {
+  e.preventDefault();
+  const no = document.getElementById('noDaftarHome').value.trim();
+  if(no) window.location.href = '/cek-status?no_daftar=' + encodeURIComponent(no);
+  else window.location.href = '/cek-status';
+}
+
+/* ── TYPEWRITER ENGINE ─────────────────────────────────────
+   Dua baris bergantian:
+   Baris 1 (emas)  : kata sifat/program
+   Baris 2 (putih) : kalimat pelengkap
+   Setiap pasang mengetik bersamaan lalu terhapus bersama.
+*/
+(function() {
+  const PAIRS = [
+    ['IT Profesional',    'Berakhlak Mulia'],
+    ['Network Engineer',  'Siap Kerja Industri'],
+    ['System Admin',      'Berbasis Pesantren'],
+    ['Web Developer',     'Beasiswa Penuh YBM PLN'],
+    ['Digital Talent',    'Cetak Masa Depan'],
+    ['Tech Innovator',    'Gratis & Bersertifikat'],
+  ];
+
+  const SPEED_TYPE  = 75;   // ms per huruf saat mengetik
+  const SPEED_DEL   = 40;   // ms per huruf saat menghapus
+  const PAUSE_FULL  = 2200; // ms diam setelah full typed
+  const PAUSE_EMPTY = 400;  // ms diam setelah terhapus
+
+  const el1  = document.getElementById('tw-text-1');
+  const el2  = document.getElementById('tw-text-2');
+  const cur1 = document.getElementById('tw-cur-1');
+  const cur2 = document.getElementById('tw-cur-2');
+  const line2 = document.querySelector('.tw-white');
+
+  if (!el1 || !el2) return;
+
+  let pairIdx = 0;
+
+  function setUnderline(pct) {
+    if (line2) line2.style.setProperty('--underline-w', pct + '%');
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function typeText(el, text, speed) {
+    for (let i = 0; i <= text.length; i++) {
+      el.textContent = text.slice(0, i);
+      await sleep(speed);
+    }
+  }
+
+  async function deleteText(el, speed) {
+    const len = el.textContent.length;
+    for (let i = len; i >= 0; i--) {
+      el.textContent = el.textContent.slice(0, i);
+      await sleep(speed);
+    }
+  }
+
+  async function loop() {
+    while (true) {
+      const [word1, word2] = PAIRS[pairIdx % PAIRS.length];
+      pairIdx++;
+
+      // Aktifkan kedua kursor
+      cur1.classList.remove('hidden');
+      cur2.classList.remove('hidden');
+      setUnderline(0);
+
+      // Ketik baris 1 & 2 bersamaan
+      await Promise.all([
+        typeText(el1, word1, SPEED_TYPE),
+        typeText(el2, word2, SPEED_TYPE),
+      ]);
+
+      // Animasikan garis bawah baris 2
+      setUnderline(100);
+
+      // Diam sebentar
+      await sleep(PAUSE_FULL);
+
+      // Sembunyikan garis bawah
+      setUnderline(0);
+
+      // Hapus baris 1 & 2 bersamaan
+      await Promise.all([
+        deleteText(el1, SPEED_DEL),
+        deleteText(el2, SPEED_DEL),
+      ]);
+
+      // Jeda sebelum mulai lagi
+      cur1.classList.add('hidden');
+      cur2.classList.add('hidden');
+      await sleep(PAUSE_EMPTY);
+    }
+  }
+
+  // Mulai setelah halaman siap
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loop);
+  } else {
+    loop();
+  }
+})();
+</script>
+
+
+
+{% if yt_id and site_settings.get('hero_video_type') == 'youtube' %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const iframe = document.getElementById('yt-hero-iframe');
+  if (!iframe) return;
+
+  function resizeYT() {
+    // Ukuran wrapper (section - margin 75px tiap sisi)
+    const section = document.querySelector('.video-hero-section');
+    if (!section) return;
+
+    // Total area yang perlu dicoverage (section + 150px margin wrapper)
+    const W = section.offsetWidth  + 150;
+    const H = section.offsetHeight + 150;
+
+    // Hitung dimensi iframe agar cover area W x H dengan aspek 16:9
+    let iW = W;
+    let iH = iW * 9 / 16;
+
+    if (iH < H) {
+      iH = H;
+      iW = iH * 16 / 9;
+    }
+
+    // Tambah 5% buffer agar tidak ada celah sama sekali
+    iW = Math.ceil(iW * 1.05);
+    iH = Math.ceil(iH * 1.05);
+
+    iframe.style.width  = iW + 'px';
+    iframe.style.height = iH + 'px';
+    // Posisi: tengah di dalam wrapper
+    iframe.style.top    = (-(iH - H) / 2) + 'px';
+    iframe.style.left   = (-(iW - W) / 2) + 'px';
+    iframe.style.transform = 'none'; // override CSS transform
+  }
+
+  resizeYT();
+  window.addEventListener('resize', resizeYT);
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Program Pendidikan - PeTIK II Jombang{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fs-2 fw-800">Program Pendidikan</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('beranda') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Program</li>
+    </ol></nav>
+  </div>
+</div>
+<section class="section-py">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Program Kami</span>
+      <h2>Pilih Program <span>Terbaik Untukmu</span></h2>
+      <p>Setiap program dirancang intensif dengan kurikulum berbasis kebutuhan industri</p>
+      <div class="divider-emas"></div>
+    </div>
+    <div class="row g-4">
+      {% for prog in programs %}
+      <div class="col-lg-6 reveal delay-{{ loop.index }}">
+        <div class="program-card {{ prog.warna }}" style="display:flex;gap:1.5rem;align-items:flex-start;">
+          <div class="program-icon flex-shrink-0"><i class="bi {{ prog.icon }}"></i></div>
+          <div>
+            <h4>{{ prog.nama }}</h4>
+            <div class="program-durasi mb-2"><i class="bi bi-clock"></i> {{ prog.durasi }}</div>
+            <p>{{ prog.deskripsi }}</p>
+            {% if prog.kurikulum %}
+            <div class="mt-2">
+              {% for item in prog.kurikulum.split('|')[:4] %}
+              <span class="badge rounded-pill me-1 mb-1" style="background:var(--hijau-terang);color:var(--hijau);font-weight:600;font-size:0.72rem;">{{ item }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <a href="{{ url_for('program_detail', kode=prog.kode) }}" class="btn-hijau mt-3" style="font-size:0.82rem;padding:0.5rem 1.2rem;">
+              Kurikulum Lengkap <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<!-- Keunggulan -->
+<section class="section-py" style="background:var(--abu-terang);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge-label">Keunggulan</span>
+      <h2>Mengapa Memilih <span>PeTIK II?</span></h2>
+      <div class="divider-emas"></div>
+    </div>
+    <div class="row g-4">
+      {% for item in [
+        ('bi-gift-fill','Beasiswa 100%','Semua biaya pendidikan, akomodasi, makan, dan perlengkapan belajar ditanggung penuh oleh YBM PLN.','var(--emas)'),
+        ('bi-person-workspace','Instruktur Berpengalaman','Diajarkan oleh instruktur bersertifikat dengan pengalaman industri nyata di perusahaan IT terkemuka.','var(--hijau)'),
+        ('bi-building','Mitra Industri','Jaringan 45+ perusahaan mitra yang siap menerima lulusan magang maupun kerja tetap.','var(--biru)'),
+        ('bi-house-heart','Sistem Boarding','Fasilitas asrama lengkap dengan lingkungan belajar kondusif dan pendampingan 24 jam.','#6A1B9A'),
+        ('bi-mortarboard','Sertifikasi','Mendapat sertifikat kompetensi yang diakui industri dan sertifikat kepesantrenan.','#e65100'),
+        ('bi-calendar-check','Program Terstruktur','Jadwal belajar terstruktur dari pagi hingga malam dengan evaluasi berkala setiap bulan.','#00796B'),
+      ] %}
+      <div class="col-lg-4 col-md-6 reveal delay-{{ loop.index }}">
+        <div style="background:var(--putih);border-radius:var(--radius-lg);padding:1.8rem;box-shadow:var(--bayangan);border-left:4px solid {{ item[3] }};height:100%;">
+          <i class="bi {{ item[0] }}" style="font-size:2rem;color:{{ item[3] }};display:block;margin-bottom:0.8rem;"></i>
+          <h6 class="fw-700">{{ item[1] }}</h6>
+          <p style="font-size:0.85rem;color:var(--abu);margin:0;">{{ item[2] }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
